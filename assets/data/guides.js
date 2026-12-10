@@ -1,6 +1,6 @@
 /* Artikel Panduan / Journal. Dipakai di Home dan panduan.html?id=... */
 window.TWR_GUIDES = [
-  { id: 'single-malt-vs-blended', title: 'Beda Single Malt & Blended', image: 'assets/img/scenes/guide-two.webp', alt: 'Dua gelas Glencairn berisi whisky dengan warna berbeda',
+  { id: 'single-malt-vs-blended', title: 'Beda Single Malt & Blended', image: 'assets/img/scenes/guide-two.webp?v=407e0ea5', alt: 'Dua gelas Glencairn berisi whisky dengan warna berbeda',
     excerpt: 'Bukan soal mana yang lebih bagus. Keduanya dibuat dengan tujuan yang berbeda.',
     body: [
       ['', ['Banyak orang mengira single malt pasti lebih baik dari blended. Kenyataannya, sebagian besar whisky Skotlandia yang diminum di dunia adalah blended, dan banyak di antaranya luar biasa. Bedanya ada di cara membuatnya.']],
@@ -8,7 +8,7 @@ window.TWR_GUIDES = [
       ['Apa itu blended', ['Blended Scotch menggabungkan malt whisky dan grain whisky dari beberapa distillery. Peracik mengejar keseimbangan dan konsistensi, supaya botol yang kamu beli tahun ini terasa sama dengan tahun depan.', 'Ada juga blended malt seperti Monkey Shoulder: campuran beberapa single malt tanpa grain whisky.']],
       ['Mana yang cocok untukmu', ['Kalau ingin menikmati karakter satu tempat, mulai dari single malt Speyside yang ramah. Kalau ingin botol serbaguna untuk neat, highball, dan cocktail, blended adalah pilihan yang masuk akal. Umur di label juga bukan nilai rapor. Angka itu hanya memberi tahu usia whisky termuda di dalam botol.']],
     ], products: ['glenfiddich-12', 'balvenie-12-doublewood', 'johnnie-walker-black-label', 'monkey-shoulder'] },
-  { id: 'cara-menikmati-whisky', title: 'Cara Menikmati Whisky dengan Benar', image: 'assets/img/scenes/guide-pour.webp', alt: 'Rocks glass berisi whisky dan es batu di meja kayu',
+  { id: 'cara-menikmati-whisky', title: 'Cara Menikmati Whisky dengan Benar', image: 'assets/img/scenes/guide-pour.webp?v=213c8809', alt: 'Rocks glass berisi whisky dan es batu di meja kayu',
     excerpt: 'Neat, setetes air, atau pakai es. Mulai dari hidung, bukan dari lidah.',
     body: [
       ['', ['Cara yang benar adalah cara yang kamu nikmati. Tapi kalau ingin menangkap lebih banyak rasa dari botol yang sama, langkah berikut layak dicoba sekali.']],
@@ -17,7 +17,7 @@ window.TWR_GUIDES = [
       ['Teguk kecil, lalu tunggu', ['Biarkan whisky menyentuh seluruh lidah beberapa detik sebelum ditelan. Rasa yang tertinggal setelahnya disebut finish, dan di situlah whisky yang baik bertahan lama.']],
       ['Tambahkan air atau es', ['Beberapa tetes air bisa membuka aroma, terutama untuk whisky di atas 46%. Es menurunkan suhu dan meredam rasa, jadi pilih satu es besar yang lambat meleleh. Minum air putih di antaranya, dan jangan menyetir setelahnya.']],
     ], products: ['glencairn-set-2', 'nikka-from-the-barrel', 'riedel-rocks-set-2', 'lagavulin-16'] },
-  { id: 'whisky-untuk-hadiah', title: 'Rekomendasi Whisky untuk Hadiah', image: 'assets/img/scenes/promo-gift.webp', alt: 'Botol whisky di samping boks hadiah hitam',
+  { id: 'whisky-untuk-hadiah', title: 'Rekomendasi Whisky untuk Hadiah', image: 'assets/img/scenes/promo-gift.webp?v=247972bf', alt: 'Botol whisky di samping boks hadiah hitam',
     excerpt: 'Pilih berdasarkan orangnya, bukan berdasarkan harga di labelnya.',
     body: [
       ['', ['Memilih whisky untuk orang lain terasa berisiko, padahal pertanyaannya cukup satu: seberapa sering penerimanya minum whisky?']],

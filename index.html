@@ -10,22 +10,22 @@
   <meta property="og:site_name" content="The Whisky Reserve">
   <meta property="og:title" content="The Whisky Reserve | Koleksi Whisky Pilihan">
   <meta property="og:description" content="Prototype toko online whisky, spirits, dan gift set. Single malt, Japanese whisky, dan bourbon, lengkap dengan asal, umur, dan catatan rasa.">
-  <meta property="og:image" content="https://demo.ricksitestudio.com/assets/img/scenes/hero.webp">
+  <meta property="og:image" content="https://demo.ricksitestudio.com/assets/img/scenes/hero.webp?v=1277485a">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="robots" content="noindex"><!-- demo: hapus saat situs final tayang -->
   <meta name="theme-color" content="#A00F12">
-  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon.svg?v=2a372867" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/jost-latin.woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/theme.css?v=eecf236e">
   <link rel="stylesheet" href="assets/css/utilities.css?v=40cff6fa">
   <script>try { if (localStorage.getItem('twr_age_ok') === 'true') document.documentElement.classList.add('age-ok') } catch (e) {}</script>
   <script src="assets/data/config.js?v=36ee5356"></script>
   <script src="assets/js/tailwind.config.js?v=ae269036"></script>
-  <script src="assets/data/products.js?v=65be4b81"></script>
-  <script src="assets/data/guides.js?v=9368c2ed"></script>
+  <script src="assets/data/products.js?v=5ea17688"></script>
+  <script src="assets/data/guides.js?v=a56256ee"></script>
   <script src="assets/js/icons.js?v=7b3dee6d"></script>
   <script src="assets/js/app.js?v=009d6709"></script>
-  <script src="assets/js/components.js?v=53c2a723"></script>
+  <script src="assets/js/components.js?v=09946c0e"></script>
   <script defer blocking="render" src="assets/vendor/alpine-focus-3.14.9.min.js"></script>
   <script defer blocking="render" src="assets/vendor/alpine-3.14.9.min.js"></script>
 </head>
@@ -39,13 +39,13 @@
     <div class="hero-track rail" x-ref="track" @scroll.passive.debounce.80ms="i = Math.round($el.scrollLeft / $el.clientWidth)">
       <a class="hero-slide h-wa" :href="$store.ui.waHref || TWR.wa('Halo The Whisky Reserve, saya ingin memesan.')" href="https://wa.me/" target="_blank" rel="noopener">
         <span class="hero-text"><span class="big">Pesan lewat <em>WhatsApp</em></span><span class="sub">Pilih botolnya, kami kirim ke rumahmu</span><span class="cta green"><svg class="icon icon-wa" aria-hidden="true"><use href="#i-whatsapp"></use></svg>Chat Sekarang</span></span>
-        <span class="hero-bottles" aria-hidden="true"><img src="assets/img/products/glenfiddich-12.svg" alt="" width="730" height="730"><img src="assets/img/products/johnnie-walker-black-label.svg" alt="" width="730" height="730"><img src="assets/img/products/hennessy-vsop.svg" alt="" width="730" height="730"></span><span class="h21">21+</span></a>
+        <span class="hero-bottles" aria-hidden="true"><img src="assets/img/products/glenfiddich-12.svg?v=31d9adf5" alt="" width="730" height="730"><img src="assets/img/products/johnnie-walker-black-label.svg?v=63f2a7cf" alt="" width="730" height="730"><img src="assets/img/products/hennessy-vsop.svg?v=cf84cf25" alt="" width="730" height="730"></span><span class="h21">21+</span></a>
       <a class="hero-slide h-dark" href="shop.html?cat=whisky">
-        <img class="full" src="assets/img/scenes/hero.webp" alt="" width="2400" height="1300" loading="lazy">
+        <img class="full" src="assets/img/scenes/hero.webp?v=1277485a" alt="" width="2400" height="1300" loading="lazy">
         <span class="hero-text"><span class="big">Koleksi whisky pilihan</span><span class="sub">Scotch, Jepang, bourbon, sampai Irish</span><span class="cta">Belanja Whisky</span></span><span class="h21">21+</span></a>
       <a class="hero-slide h-gift" href="shop.html?cat=koleksi">
         <span class="hero-text"><span class="big">Gift set siap kirim</span><span class="sub">Botol, gelas, dan boks dalam satu paket</span><span class="cta">Lihat Gift Set</span></span>
-        <span class="hero-bottles" aria-hidden="true"><img src="assets/img/products/bundle-duo-glencairn.svg" alt="" width="730" height="730" loading="lazy"><img src="assets/img/products/gift-set-macallan.svg" alt="" width="730" height="730" loading="lazy"><img src="assets/img/products/bundle-highball-toki.svg" alt="" width="730" height="730" loading="lazy"></span><span class="h21">21+</span></a>
+        <span class="hero-bottles" aria-hidden="true"><img src="assets/img/products/bundle-duo-glencairn.svg?v=dc038f1c" alt="" width="730" height="730" loading="lazy"><img src="assets/img/products/gift-set-macallan.svg?v=e5838a56" alt="" width="730" height="730" loading="lazy"><img src="assets/img/products/bundle-highball-toki.svg?v=41de96a2" alt="" width="730" height="730" loading="lazy"></span><span class="h21">21+</span></a>
     </div>
     <div class="hero-dots"><template x-for="n in 3" :key="n"><button type="button" :aria-label="'Banner ' + n" :aria-current="i === n - 1" @click="to(n - 1)"><span></span></button></template></div>
   </section></div>
@@ -108,7 +108,7 @@
 
   <section class="section wrap grid gap-5 lg:gap-8">
     <div class="strip"><b>Mau cepat? Pesan lewat WhatsApp</b><a class="btn btn-white" :href="TWR.wa('Halo The Whisky Reserve, saya ingin memesan.')" href="https://wa.me/" target="_blank" rel="noopener"><svg class="icon icon-wa" aria-hidden="true"><use href="#i-whatsapp"></use></svg>Chat</a></div>
-    <a class="store-b" href="about.html#store"><span class="sign">Mampir ke<br>store kami!</span><span class="right"><img src="assets/img/scenes/store.webp" alt="Rak botol di toko" width="1200" height="900" loading="lazy"><span x-text="TWR.C.alamat">[ALAMAT]</span></span></a>
+    <a class="store-b" href="about.html#store"><span class="sign">Mampir ke<br>store kami!</span><span class="right"><img src="assets/img/scenes/store.webp?v=ad82a920" alt="Rak botol di toko" width="1200" height="900" loading="lazy"><span x-text="TWR.C.alamat">[ALAMAT]</span></span></a>
   </section>
 
   <section class="section wrap">

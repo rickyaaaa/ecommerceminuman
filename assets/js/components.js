@@ -21,7 +21,7 @@
   const ageGate = `
   <div class="age-gate" x-show="!$store.age.ok" x-trap.noscroll="!$store.age.ok" x-transition:leave="t-out" x-transition:leave-end="faded" role="dialog" aria-modal="true" aria-labelledby="age-title">
     <div class="age-card" tabindex="-1" autofocus>
-      <img src="assets/img/logo-dark.svg" alt="The Whisky Reserve" width="247" height="48" class="mx-auto" style="height:48px;width:auto">
+      <img src="assets/img/logo-dark.svg?v=58169a3a" alt="The Whisky Reserve" width="247" height="48" class="mx-auto" style="height:48px;width:auto">
       <div x-show="!$store.age.denied" class="mt-7">
         <h2 id="age-title" class="h1">Apakah kamu sudah berusia 21 tahun?</h2>
         <p class="muted mt-2">Situs ini hanya untuk pengunjung berusia 21 tahun ke atas.</p>
@@ -74,7 +74,7 @@
   <a class="skip-link" href="#main">Langsung ke konten</a>
   <div class="on-red ${home ? 'is-home' : 'is-inner'}" style="display:contents">
   <div class="announce" role="region" aria-label="Pengumuman"><div class="wrap">
-    <img class="tile" src="assets/img/favicon.svg" alt="" width="30" height="30"><p>Pesan Lewat WhatsApp! Gratis Ongkir ${C.kota}</p>
+    <img class="tile" src="assets/img/favicon.svg?v=2a372867" alt="" width="30" height="30"><p>Pesan Lewat WhatsApp! Gratis Ongkir ${C.kota}</p>
     <a class="open" href="${waAsk}" target="_blank" rel="noopener">${waIcon('icon-sm')}Chat</a></div></div>
   <header class="site-header" x-data="{ dd: null, timer: null, since: 0,
       hover(k) { clearTimeout(this.timer); if (!matchMedia('(hover: hover)').matches) return; this.timer = setTimeout(() => { if (this.dd !== k) this.since = Date.now(); this.dd = k }, this.dd ? 40 : 90) },
@@ -84,7 +84,7 @@
     <div class="wrap header-top">
       <button type="button" class="icon-btn burger lg:hidden" aria-label="Buka menu" @click="$store.ui.open('menu')">${icon('menu', 'icon-lg')}</button>
       <button type="button" class="icon-btn back lg:hidden" aria-label="Kembali" @click="history.length > 1 ? history.back() : location.href = 'index.html'">${icon('arrow-left')}</button>
-      <a href="index.html" class="logo" aria-label="The Whisky Reserve, ke beranda"><img src="assets/img/logo.svg" alt="" width="222" height="42"></a>
+      <a href="index.html" class="logo" aria-label="The Whisky Reserve, ke beranda"><img src="assets/img/logo.svg?v=7d8bdd13" alt="" width="222" height="42"></a>
       ${searchBox}
       <button type="button" class="head-link hidden lg:inline-flex" @click="$store.ui.open('account')">${icon('user')}Masuk / Daftar</button>
       <span class="hidden lg:block w-px h-8 bg-white -mx-3" aria-hidden="true"></span>

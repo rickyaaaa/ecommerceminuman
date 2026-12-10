@@ -24,7 +24,7 @@ Tailwind CDN mati secara default, dan class yang dipakai sudah ada di `assets/cs
 ## Deploy
 
 ```bash
-node tools/version.mjs  # perbarui versi CSS/JS
+node tools/version.mjs  # perbarui versi gambar, CSS, dan JS
 git add -A && git commit -m "..." && git push
 bash tools/deploy.sh    # unggah commit terakhir ke demo.ricksitestudio.com
 ```
