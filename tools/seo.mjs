@@ -1,6 +1,8 @@
-// Menulis konten yang dibaca bot tanpa JavaScript: blok <noscript>, JSON-LD, sitemap.xml, robots.txt, llms.txt.
-// Jalankan setelah mengubah assets/data/*.js atau FAQ di bantuan.html:  node tools/seo.mjs
-import { readFileSync, writeFileSync } from 'node:fs';
+// 1. Menulis konten yang dibaca bot tanpa JavaScript: blok <noscript>, JSON-LD, sitemap.xml, robots.txt, llms.txt.
+// 2. Memberi versi (?v=...) pada CSS/JS di semua halaman, supaya CDN tidak menyajikan file lama setelah deploy.
+// Jalankan setelah mengubah isi assets/ atau FAQ di bantuan.html:  node tools/seo.mjs
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
@@ -66,4 +68,9 @@ ${G.map((g) => `- [${g.title}](${SITE}panduan.html?id=${g.id}): ${g.excerpt}`).j
 
 ${byCat.map((c) => `## ${c.name}\n\n${c.desc}\n\n${c.items.map((p) => `- [${p.name}](${SITE}${url(p)}): ${facts(p)}. ${notes(p)}`.trim()).join('\n')}`).join('\n\n')}
 `);
+// Versi dihitung dari isi file, jadi hanya berubah kalau filenya berubah
+const version = (f) => createHash('sha256').update(read(f).replace(/\r\n/g, '\n')).digest('hex').slice(0, 8);
+for (const page of readdirSync(ROOT).filter((f) => f.endsWith('.html'))) {
+  writeFileSync(ROOT + page, read(page).replace(/(href|src)="(assets\/(?:css|js|data)\/[\w.-]+)(?:\?v=\w+)?"/g, (_, attr, f) => `${attr}="${f}?v=${version(f)}"`));
+}
 console.log(`Selesai: ${P.length} produk, ${G.length} panduan, ${faq.length} FAQ, ${pages.length} URL di sitemap.`);
