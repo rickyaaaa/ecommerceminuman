@@ -4,14 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Brands | The Whisky Reserve</title>
-  <meta name="description" content="Semua brand whisky, spirits, wine, dan glassware dari A sampai Z.">
-  <meta name="robots" content="noindex"><!-- prototype: hapus saat situs final tayang -->
+  <meta name="description" content="Daftar brand whisky, spirits, wine, dan glassware di The Whisky Reserve, dari A sampai Z.">
+  <link rel="canonical" href="https://demo.ricksitestudio.com/brands.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:site_name" content="The Whisky Reserve">
+  <meta property="og:title" content="Brands | The Whisky Reserve">
+  <meta property="og:description" content="Daftar brand whisky, spirits, wine, dan glassware di The Whisky Reserve, dari A sampai Z.">
+  <meta property="og:image" content="https://demo.ricksitestudio.com/assets/img/scenes/hero.webp">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#0E0C0A">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cormorant-garamond-latin.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/theme.css">
   <link rel="stylesheet" href="assets/css/utilities.css">
   <script>try { if (localStorage.getItem('twr_age_ok') === 'true') document.documentElement.classList.add('age-ok') } catch (e) {}</script>
@@ -22,8 +27,8 @@
   <script src="assets/js/icons.js"></script>
   <script src="assets/js/app.js"></script>
   <script src="assets/js/components.js"></script>
-  <script defer blocking="render" src="https://cdn.jsdelivr.net/npm/@alpinejs/focus@3.14.9/dist/cdn.min.js"></script>
-  <script defer blocking="render" src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+  <script defer blocking="render" src="assets/vendor/alpine-focus-3.14.9.min.js"></script>
+  <script defer blocking="render" src="assets/vendor/alpine-3.14.9.min.js"></script>
 </head>
 <body x-data>
 <script>TWR.top('brands')</script>
@@ -43,6 +48,9 @@
       <ul><template x-for="b in g.items" :key="b.name"><li><a class="brand-tile" :href="'shop.html?brand=' + encodeURIComponent(b.name)"><span><span class="block" x-text="b.name"></span><span class="brand-count num" x-text="b.count + ' produk'"></span></span></a></li></template></ul></section></template>
     <p class="muted text-sm mt-10">Nama brand ditampilkan sebagai teks di prototype. Logo resmi menyusul setelah izin pemakaian dari distributor: [PLACEHOLDER].</p>
   </div>
+<!-- seo:start (dibuat oleh tools/seo.mjs, jangan diedit manual) -->
+<noscript><div class="wrap prose py-10"><ul><li>Asahi</li><li>Balvenie</li><li>Bulleit</li><li>Chivas Regal</li><li>Cloudy Bay</li><li>Dalmore</li><li>Dassai</li><li>Diplomático</li><li>Fever-Tree</li><li>Glencairn</li><li>Glenfiddich</li><li>Grey Goose</li><li>Hendrick's</li><li>Hennessy</li><li>Hitachino Nest</li><li>Jameson</li><li>Jinro</li><li>Johnnie Walker</li><li>Kavalan</li><li>Lagavulin</li><li>Laphroaig</li><li>Macallan</li><li>Maker's Mark</li><li>Moët &amp; Chandon</li><li>Monkey Shoulder</li><li>Nikka</li><li>Patrón</li><li>Penfolds</li><li>Redbreast</li><li>Rémy Martin</li><li>Riedel</li><li>Royal Salute</li><li>Suntory</li><li>Talisker</li><li>Veuve Clicquot</li><li>Woodford Reserve</li></ul></div></noscript>
+<!-- seo:end -->
 </main>
 <script>TWR.bottom('brands')</script>
 </body>

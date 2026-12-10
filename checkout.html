@@ -5,13 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Checkout | The Whisky Reserve</title>
   <meta name="description" content="Kontak, alamat, pengiriman, dan pembayaran dalam satu halaman.">
-  <meta name="robots" content="noindex"><!-- prototype: hapus saat situs final tayang -->
+  <meta name="robots" content="noindex">
   <meta name="theme-color" content="#0E0C0A">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cormorant-garamond-latin.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/theme.css">
   <link rel="stylesheet" href="assets/css/utilities.css">
   <script>try { if (localStorage.getItem('twr_age_ok') === 'true') document.documentElement.classList.add('age-ok') } catch (e) {}</script>
@@ -22,8 +20,8 @@
   <script src="assets/js/icons.js"></script>
   <script src="assets/js/app.js"></script>
   <script src="assets/js/components.js"></script>
-  <script defer blocking="render" src="https://cdn.jsdelivr.net/npm/@alpinejs/focus@3.14.9/dist/cdn.min.js"></script>
-  <script defer blocking="render" src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+  <script defer blocking="render" src="assets/vendor/alpine-focus-3.14.9.min.js"></script>
+  <script defer blocking="render" src="assets/vendor/alpine-3.14.9.min.js"></script>
 </head>
 <body x-data class="no-wa">
 <script>TWR.top('cart')</script>

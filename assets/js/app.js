@@ -71,6 +71,22 @@
       .map((name) => ({ name, count: P.filter((p) => p.brand === name).length })),
   };
 
+  /* Judul, deskripsi, dan canonical untuk halaman yang isinya ditentukan ?id= */
+  window.TWR.meta = (item, page) => {
+    const set = (sel, value) => document.querySelector(sel)?.setAttribute('content', value);
+    const link = document.createElement('link');
+    link.rel = 'canonical';
+    link.href = new URL(page + (item ? '?id=' + item.id : ''), location.href).href;
+    document.head.append(link);
+    if (!item) return;
+    const title = (item.name || item.title) + ' | ' + C.name;
+    const text = item.description || item.excerpt;
+    document.title = title;
+    set('meta[name=description]', text);
+    set('meta[property="og:title"]', title);
+    set('meta[property="og:description"]', text);
+  };
+
   document.addEventListener('alpine:init', () => {
     /* ---------- Age gate ---------- */
     Alpine.store('age', {

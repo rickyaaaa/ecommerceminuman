@@ -1,0 +1,39 @@
+Options -Indexes
+
+# Sembunyikan seluruh situs dari Google dan mesin pencari AI:
+# hapus tanda # di baris "Header set X-Robots-Tag" di bawah.
+
+<IfModule mod_headers.c>
+  # Header set X-Robots-Tag "noindex, nofollow"
+
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+# Kode dan data selalu dicek ulang, jadi perubahan config.js langsung terlihat pengunjung.
+# Font dan library punya nama file tetap, aman disimpan lama.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 5 minutes"
+  ExpiresByType application/javascript "access plus 5 minutes"
+  ExpiresByType application/x-javascript "access plus 5 minutes"
+  ExpiresByType text/javascript "access plus 5 minutes"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+<IfModule mod_headers.c>
+  <FilesMatch "\.(css|js)$">
+    Header set Cache-Control "public, max-age=300, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "\.(webp|svg|png|jpg)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+  <FilesMatch "(\.woff2|-[0-9]+\.[0-9]+\.[0-9]+\.min\.js)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>
+AddType font/woff2 .woff2

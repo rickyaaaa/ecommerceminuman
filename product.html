@@ -5,13 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Detail Produk | The Whisky Reserve</title>
   <meta name="description" content="Catatan rasa, detail cask, dan harga. Pesan langsung atau lewat WhatsApp.">
-  <meta name="robots" content="noindex"><!-- prototype: hapus saat situs final tayang -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:site_name" content="The Whisky Reserve">
+  <meta property="og:title" content="Detail Produk | The Whisky Reserve">
+  <meta property="og:description" content="Catatan rasa, detail cask, dan harga. Pesan langsung atau lewat WhatsApp.">
+  <meta property="og:image" content="https://demo.ricksitestudio.com/assets/img/scenes/hero.webp">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#0E0C0A">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cormorant-garamond-latin.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/theme.css">
   <link rel="stylesheet" href="assets/css/utilities.css">
   <script>try { if (localStorage.getItem('twr_age_ok') === 'true') document.documentElement.classList.add('age-ok') } catch (e) {}</script>
@@ -22,8 +26,9 @@
   <script src="assets/js/icons.js"></script>
   <script src="assets/js/app.js"></script>
   <script src="assets/js/components.js"></script>
-  <script defer blocking="render" src="https://cdn.jsdelivr.net/npm/@alpinejs/focus@3.14.9/dist/cdn.min.js"></script>
-  <script defer blocking="render" src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+  <script defer blocking="render" src="assets/vendor/alpine-focus-3.14.9.min.js"></script>
+  <script defer blocking="render" src="assets/vendor/alpine-3.14.9.min.js"></script>
+  <script>TWR.meta(TWR.get(TWR.param('id')), 'product.html')</script>
 </head>
 <body x-data class="has-buybar">
 <script>TWR.top((TWR.get(TWR.param('id')) || {}).category || 'shop')</script>
@@ -84,6 +89,9 @@
     <!-- Bar beli (mobile) -->
     <div class="buybar lg:hidden"><p class="min-w-0"><span class="block text-[13px] muted truncate" x-text="vol + ' · ' + qty + ' item'"></span><span class="price block font-semibold text-amber text-[18px]" x-text="TWR.rp(TWR.finalPrice(size) * qty)"></span></p><button type="button" class="btn btn-primary" @click="$store.cart.add(p.id, qty, vol)">Tambah</button></div>
   </div></template>
+<!-- seo:start (dibuat oleh tools/seo.mjs, jangan diedit manual) -->
+<noscript><div class="wrap prose py-10"><p>Halaman ini membutuhkan JavaScript. Keterangan semua produk juga tersedia di <a href="shop.html">katalog</a>.</p></div></noscript>
+<!-- seo:end -->
 </main>
 <script>
 document.addEventListener('alpine:init', () => Alpine.data('product', () => {

@@ -22,7 +22,7 @@
   const ageGate = `
   <div class="age-gate" x-show="!$store.age.ok" x-trap.noscroll="!$store.age.ok" x-transition:leave="t-out" x-transition:leave-end="faded" role="dialog" aria-modal="true" aria-labelledby="age-title">
     <div class="age-card" tabindex="-1" autofocus>
-      <img src="assets/img/logo.svg" alt="The Whisky Reserve" class="mx-auto" style="height:56px;width:auto">
+      <img src="assets/img/logo.svg" alt="The Whisky Reserve" width="288" height="56" class="mx-auto" style="height:56px;width:auto">
       <div x-show="!$store.age.denied" class="mt-10">
         <h2 id="age-title" class="h1">Selamat datang di The Whisky Reserve</h2>
         <p class="muted mt-4">Situs ini hanya untuk pengunjung berusia 21 tahun ke atas.</p>

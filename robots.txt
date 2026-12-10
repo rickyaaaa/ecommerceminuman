@@ -1,0 +1,5 @@
+# Semua mesin pencari dan bot AI boleh membaca situs ini
+User-agent: *
+Allow: /
+
+Sitemap: https://demo.ricksitestudio.com/sitemap.xml

@@ -3,6 +3,13 @@
    Semua warna & font diatur dari sini. Cocokkan dengan logo resmi klien:
    cukup ubah blok :root di bawah.
    ========================================================================== */
+/* ---------- Font (disimpan di assets/fonts, lisensi SIL OFL) ---------- */
+@font-face { font-family: 'Cormorant Garamond'; font-weight: 600 700; font-display: swap; src: url('../fonts/cormorant-garamond-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 400 600; font-display: swap; src: url('../fonts/inter-latin.woff2') format('woff2'); }
+/* Font cadangan dengan ukuran yang disamakan, supaya layout tidak bergeser saat font asli masuk */
+@font-face { font-family: 'Cormorant Fallback'; src: local('Georgia'); size-adjust: 88.6%; ascent-override: 103.8%; descent-override: 32.7%; line-gap-override: 0%; }
+@font-face { font-family: 'Inter Fallback'; src: local('Arial'); size-adjust: 105.2%; ascent-override: 92.2%; descent-override: 22.8%; line-gap-override: 0%; }
+
 :root {
   --bg: #0E0C0A;
   --surface: #17140F;
@@ -20,8 +27,8 @@
   --danger-text: #E58A74;      /* versi terang --danger untuk teks kecil */
   --success: #6E9B6A;
 
-  --font-display: 'Cormorant Garamond', Georgia, serif;
-  --font-body: 'Inter', system-ui, sans-serif;
+  --font-display: 'Cormorant Garamond', 'Cormorant Fallback', Georgia, serif;
+  --font-body: 'Inter', 'Inter Fallback', system-ui, sans-serif;
 
   --radius: 4px;
   --radius-card: 8px;
