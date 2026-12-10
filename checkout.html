@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Checkout | The Whisky Reserve</title>
+  <meta name="description" content="Kontak, alamat, pengiriman, dan pembayaran dalam satu halaman.">
+  <meta name="robots" content="noindex"><!-- prototype: hapus saat situs final tayang -->
+  <meta name="theme-color" content="#0E0C0A">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <link rel="stylesheet" href="assets/css/utilities.css">
+  <script>try { if (localStorage.getItem('twr_age_ok') === 'true') document.documentElement.classList.add('age-ok') } catch (e) {}</script>
+  <script src="assets/data/config.js"></script>
+  <script src="assets/js/tailwind.config.js"></script>
+  <script src="assets/data/products.js"></script>
+  <script src="assets/data/guides.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/components.js"></script>
+  <script defer blocking="render" src="https://cdn.jsdelivr.net/npm/@alpinejs/focus@3.14.9/dist/cdn.min.js"></script>
+  <script defer blocking="render" src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+</head>
+<body x-data class="no-wa">
+<script>TWR.top('cart')</script>
+<main id="main" class="wrap pt-8 pb-14 lg:pt-12 lg:pb-24" x-data="checkout">
+  <div class="flex flex-wrap items-end justify-between gap-3"><h1>Checkout</h1><button type="button" class="text-sm muted hover:text-amberh underline underline-offset-4 min-h-[44px]" x-show="$store.cart.count" x-cloak @click="demo()">Isi data contoh (demo)</button></div>
+
+  <div x-cloak x-show="!$store.cart.count && !placing" class="py-20 grid justify-items-center text-center gap-2"><p class="h3 display">Belum ada yang bisa dibayar</p><p class="muted">Pilih botolnya dulu, lalu kembali ke sini.</p><a href="shop.html" class="btn btn-primary mt-4">Mulai Belanja</a></div>
+
+  <div x-cloak x-show="$store.cart.count || placing" class="mt-6 lg:mt-10 grid lg:grid-cols-[1fr_400px] gap-6 lg:gap-16 items-start">
+    <!-- Ringkasan: bisa dilipat di mobile, sticky di desktop -->
+    <aside class="summary lg:order-2 lg:sticky lg:top-[100px]" aria-label="Ringkasan pesanan" x-data="{ open: false }">
+      <button type="button" class="acc-btn lg:hidden !min-h-[44px]" :aria-expanded="open" @click="open = !open"><span class="flex-1">Ringkasan pesanan</span><span class="price font-semibold text-amber mr-3" x-text="TWR.rp(total)"></span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button>
+      <h2 class="h3 hidden lg:block">Ringkasan pesanan</h2>
+      <div class="fold lg-open" :class="open && 'is-open'"><div>
+        <ul class="mt-5 space-y-4"><template x-for="l in $store.cart.lines" :key="l.key"><li class="flex gap-3 items-center"><img :src="l.product.image" alt="" class="w-12 h-16 object-cover rounded-sm border border-line"><div class="flex-1 min-w-0"><p class="text-[15px] leading-snug" x-text="l.product.name"></p><p class="muted text-[13px] num" x-text="l.volume + ' x ' + l.qty"></p></div><p class="price text-[15px]" x-text="TWR.rp(l.total)"></p></li></template></ul>
+        <dl class="totals mt-5 border-t border-line pt-4"><div><dt>Subtotal</dt><dd class="price" x-text="TWR.rp($store.cart.subtotal)"></dd></div><div x-show="$store.cart.discount"><dt x-text="'Diskon ' + $store.cart.code"></dt><dd class="price" x-text="'- ' + TWR.rp($store.cart.discount)"></dd></div><div><dt x-text="'Ongkir ' + ship.name"></dt><dd class="price" x-text="TWR.rp(ship.price)"></dd></div><div class="grand"><dt>Total</dt><dd class="price" x-text="TWR.rp(total)"></dd></div></dl>
+        <a href="cart.html" class="link-more">Ubah keranjang</a>
+      </div></div>
+    </aside>
+
+    <form class="lg:order-1" novalidate @submit.prevent="place()" @input="recheck($event.target.name)">
+      <!-- 1. Kontak -->
+      <section class="step" :class="step === 0 && 'is-active'"><button type="button" class="step-head" :aria-expanded="step === 0" @click="go(0)"><span class="step-mark" :class="done(0) && 'is-done'"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"></use></svg></span><span class="flex-1"><span class="h3 display block">Kontak</span><span class="muted text-sm block" x-show="step !== 0 && done(0)" x-text="f.name + ', ' + f.phone"></span></span><span class="text-sm text-amberh" x-show="step !== 0 && done(0)">Ubah</span></button>
+        <div class="fold" :class="step === 0 && 'is-open'"><div><div class="step-body grid sm:grid-cols-2 gap-5">
+          <label class="field sm:col-span-2"><span>Nama lengkap</span><input class="input" name="name" autocomplete="name" x-model="f.name" :aria-invalid="!!err.name" @blur="touch('name')"><span class="error" x-show="err.name" x-text="err.name"></span></label>
+          <label class="field"><span>Nomor WhatsApp</span><input class="input" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" x-model="f.phone" :aria-invalid="!!err.phone" @blur="touch('phone')"><span class="error" x-show="err.phone" x-text="err.phone"></span></label>
+          <label class="field"><span>Email</span><input class="input" name="email" type="email" autocomplete="email" placeholder="nama@email.com" x-model="f.email" :aria-invalid="!!err.email" @blur="touch('email')"><span class="error" x-show="err.email" x-text="err.email"></span></label>
+          <button type="button" class="btn btn-primary sm:justify-self-start" @click="next()">Lanjut ke Alamat</button></div></div></div></section>
+
+      <!-- 2. Alamat -->
+      <section class="step" :class="step === 1 && 'is-active'"><button type="button" class="step-head" :aria-expanded="step === 1" @click="go(1)"><span class="step-mark" :class="done(1) && 'is-done'"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"></use></svg></span><span class="flex-1"><span class="h3 display block">Alamat</span><span class="muted text-sm block" x-show="step !== 1 && done(1)" x-text="f.address + ', ' + f.city + ' ' + f.zip"></span></span><span class="text-sm text-amberh" x-show="step !== 1 && done(1)">Ubah</span></button>
+        <div class="fold" :class="step === 1 && 'is-open'"><div><div class="step-body grid sm:grid-cols-2 gap-5">
+          <label class="field sm:col-span-2"><span>Alamat lengkap</span><textarea class="input" rows="3" name="address" autocomplete="street-address" placeholder="Nama jalan, nomor rumah, RT/RW" x-model="f.address" :aria-invalid="!!err.address" @blur="touch('address')"></textarea><span class="error" x-show="err.address" x-text="err.address"></span></label>
+          <label class="field"><span>Kota / Kabupaten</span><input class="input" name="city" autocomplete="address-level2" x-model="f.city" :aria-invalid="!!err.city" @blur="touch('city')"><span class="error" x-show="err.city" x-text="err.city"></span></label>
+          <label class="field"><span>Kode pos</span><input class="input" name="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" x-model="f.zip" :aria-invalid="!!err.zip" @blur="touch('zip')"><span class="error" x-show="err.zip" x-text="err.zip"></span></label>
+          <label class="field sm:col-span-2"><span>Catatan untuk kurir (opsional)</span><input class="input" name="note" x-model="f.note" placeholder="Titip di resepsionis, patokan, dan lainnya"></label>
+          <button type="button" class="btn btn-primary sm:justify-self-start" @click="next()">Lanjut ke Pengiriman</button></div></div></div></section>
+
+      <!-- 3. Pengiriman -->
+      <section class="step" :class="step === 2 && 'is-active'"><button type="button" class="step-head" :aria-expanded="step === 2" @click="go(2)"><span class="step-mark" :class="reached > 2 && 'is-done'"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"></use></svg></span><span class="flex-1"><span class="h3 display block">Pengiriman</span><span class="muted text-sm block num" x-show="step !== 2 && reached > 2" x-text="ship.name + ', ' + TWR.rp(ship.price)"></span></span><span class="text-sm text-amberh" x-show="step !== 2 && reached > 2">Ubah</span></button>
+        <div class="fold" :class="step === 2 && 'is-open'"><div><fieldset class="step-body grid gap-3"><legend class="sr-only">Pilih pengiriman</legend>
+          <template x-for="s in TWR.C.shipping" :key="s.id"><label class="option check"><input type="radio" name="ship" :value="s.id" x-model="f.ship"><span class="box round"></span><span class="flex-1"><span class="block font-medium" x-text="s.name + ' (' + s.courier + ')'"></span><span class="block muted text-sm" x-text="s.eta"></span></span><span class="price" x-text="TWR.rp(s.price)"></span></label></template>
+          <button type="button" class="btn btn-primary sm:justify-self-start mt-2" @click="next()">Lanjut ke Pembayaran</button></fieldset></div></div></section>
+
+      <!-- 4. Pembayaran -->
+      <section class="step" :class="step === 3 && 'is-active'"><button type="button" class="step-head" :aria-expanded="step === 3" @click="go(3)"><span class="step-mark"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"></use></svg></span><span class="flex-1"><span class="h3 display block">Pembayaran</span></span></button>
+        <div class="fold" :class="step === 3 && 'is-open'"><div><fieldset class="step-body grid gap-3"><legend class="sr-only">Pilih pembayaran</legend>
+          <template x-for="m in TWR.C.payments" :key="m.id"><label class="option check"><input type="radio" name="pay" :value="m.id" x-model="f.pay"><span class="box round"></span><span class="flex-1"><span class="block font-medium" x-text="m.name"></span><span class="block muted text-sm" x-text="m.note"></span></span><svg class="icon muted" aria-hidden="true"><use :href="'#i-' + m.icon"></use></svg></label></template></fieldset></div></div></section>
+
+      <div class="mt-8">
+        <label class="check items-start"><input type="checkbox" x-model="f.age" x-ref="age" :aria-invalid="!!err.age" @change="err.age = ''"><span class="box mt-0.5" :style="err.age && 'border-color:var(--danger-text)'"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span><span>Saya menyatakan berusia 21 tahun ke atas</span></label>
+        <p class="error" role="alert" x-show="err.age" x-text="err.age"></p>
+        <button class="btn btn-primary w-full mt-4 !min-h-[56px]" :disabled="placing" x-text="placing ? 'Memproses pesanan' : 'Buat Pesanan, ' + TWR.rp(total)"></button>
+        <p class="muted text-[13px] mt-3">Ini prototype. Tidak ada pembayaran yang diproses dan datamu hanya tersimpan di perangkat ini.</p>
+      </div>
+    </form>
+  </div>
+</main>
+<script>
+document.addEventListener('alpine:init', () => Alpine.data('checkout', () => ({
+  step: 0, reached: 0, placing: false,
+  f: { name: '', phone: '', email: '', address: '', city: '', zip: '', note: '', ship: 'instant', pay: 'transfer', age: false },
+  err: {},
+  fields: [['name', 'phone', 'email'], ['address', 'city', 'zip'], [], []],
+  get ship() { return TWR.C.shipping.find((s) => s.id === this.f.ship); },
+  get total() { return Alpine.store('cart').total + this.ship.price; },
+  check(k) {
+    const v = this.f[k].trim();
+    return {
+      name: () => (v.length < 3 ? 'Tulis nama lengkap sesuai KTP' : ''),
+      phone: () => (/^(\+?62|0)8\d{7,12}$/.test(v.replace(/[\s-]/g, '')) ? '' : 'Masukkan nomor aktif, misalnya 081234567890'),
+      email: () => (/^\S+@\S+\.\S+$/.test(v) ? '' : 'Masukkan email lengkap, misalnya nama@email.com'),
+      address: () => (v.length < 10 ? 'Tulis nama jalan dan nomor rumah' : ''),
+      city: () => (v.length < 3 ? 'Isi kota atau kabupaten' : ''),
+      zip: () => (/^\d{5}$/.test(v) ? '' : 'Kode pos terdiri dari 5 angka'),
+    }[k]();
+  },
+  recheck(k) { if (this.err[k] && this.fields.flat().includes(k)) this.err[k] = this.check(k); }, // error hilang sambil mengetik, tombol tidak bergeser saat diklik
+  touch(k) { if (this.f[k] || this.err[k]) this.err[k] = this.check(k); },
+  done(i) { return this.fields[i].every((k) => !this.check(k)); },
+  validate(i) {
+    this.fields[i].forEach((k) => { this.err[k] = this.check(k); });
+    const bad = this.fields[i].find((k) => this.err[k]);
+    if (bad) { this.step = i; setTimeout(() => document.querySelector(`[name=${bad}]`).focus(), 320); }
+    return !bad;
+  },
+  next() { if (this.validate(this.step)) { this.step++; this.reached = Math.max(this.reached, this.step); this.reveal(); } },
+  go(i) {
+    for (let n = 0; n < Math.min(i, 2); n++) if (!this.validate(n)) return;
+    this.step = i; this.reached = Math.max(this.reached, i); this.reveal();
+  },
+  reveal() { setTimeout(() => { const el = document.querySelector('.step.is-active'); if (el && el.getBoundingClientRect().top < 90) el.scrollIntoView({ block: 'start' }); }, 300); },
+  demo() {
+    Object.assign(this.f, { name: 'Pelanggan Contoh', phone: '081234567890', email: 'contoh@email.com', address: 'Jl. Contoh No. 12, RT 01/RW 02', city: 'Kota Contoh', zip: '12345' });
+    this.err = {}; this.step = 2; this.reached = 2;
+  },
+  place() {
+    for (const i of [0, 1]) if (!this.validate(i)) return;
+    if (!this.f.age) { this.err.age = 'Centang pernyataan usia untuk melanjutkan'; this.$refs.age.focus(); return; }
+    this.placing = true;
+    const cart = Alpine.store('cart');
+    const pay = TWR.C.payments.find((m) => m.id === this.f.pay);
+    TWR.store.set('order', {
+      no: 'TWR-' + new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(2, 10).replace(/-/g, '') + '-' + String(Math.floor(1000 + Math.random() * 9000)),
+      items: cart.lines.map((l) => ({ id: l.id, name: l.product.name, image: l.product.image, volume: l.volume, qty: l.qty, total: l.total })),
+      subtotal: cart.subtotal, discount: cart.discount, ship: { name: this.ship.name, courier: this.ship.courier, eta: this.ship.eta, price: this.ship.price }, pay: { id: pay.id, name: pay.name }, total: this.total,
+      to: { name: this.f.name, address: `${this.f.address}, ${this.f.city} ${this.f.zip}` },
+    });
+    setTimeout(() => { cart.clear(); location.href = 'success.html'; }, 700);
+  },
+})));
+TWR.bottom('cart');
+</script>
+</body>
+</html>

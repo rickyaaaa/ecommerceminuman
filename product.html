@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Detail Produk | The Whisky Reserve</title>
+  <meta name="description" content="Catatan rasa, detail cask, dan harga. Pesan langsung atau lewat WhatsApp.">
+  <meta name="robots" content="noindex"><!-- prototype: hapus saat situs final tayang -->
+  <meta name="theme-color" content="#0E0C0A">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <link rel="stylesheet" href="assets/css/utilities.css">
+  <script>try { if (localStorage.getItem('twr_age_ok') === 'true') document.documentElement.classList.add('age-ok') } catch (e) {}</script>
+  <script src="assets/data/config.js"></script>
+  <script src="assets/js/tailwind.config.js"></script>
+  <script src="assets/data/products.js"></script>
+  <script src="assets/data/guides.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/components.js"></script>
+  <script defer blocking="render" src="https://cdn.jsdelivr.net/npm/@alpinejs/focus@3.14.9/dist/cdn.min.js"></script>
+  <script defer blocking="render" src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+</head>
+<body x-data class="has-buybar">
+<script>TWR.top((TWR.get(TWR.param('id')) || {}).category || 'shop')</script>
+<main id="main" x-data="product">
+  <template x-if="!p"><div class="wrap py-24 text-center grid justify-items-center gap-3"><h1>Produk tidak ditemukan</h1><p class="muted max-w-[44ch]">Tautannya mungkin sudah berubah. Cari botolnya lewat katalog.</p><a href="shop.html" class="btn btn-primary mt-4">Buka katalog</a></div></template>
+
+  <template x-if="p"><div>
+    <div class="wrap pt-6 lg:pt-8"><nav aria-label="Breadcrumb" class="crumbs"><ol><li><a href="index.html">Home</a></li><li><a :href="'shop.html?cat=' + cat.id" x-text="cat.name"></a></li><li aria-current="page" x-text="p.name"></li></ol></nav></div>
+
+    <div class="wrap pt-5 lg:pt-8 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-8 lg:gap-16 items-start">
+      <!-- Galeri -->
+      <div class="gallery lg:sticky lg:top-[100px]">
+        <div class="gallery-main"><div class="badges"><template x-for="b in TWR.badges(p)" :key="b.key"><span class="badge" :class="'badge-' + b.key" x-text="b.label"></span></template></div>
+          <template x-for="(v, i) in views" :key="i"><img :src="v.src" :alt="v.alt" :class="[v.cls, view === i ? 'is-on' : '']" :aria-hidden="view !== i" width="600" height="800"></template></div>
+        <div class="gallery-thumbs" role="group" aria-label="Pilih gambar"><template x-for="(v, i) in views" :key="i"><button type="button" :aria-label="v.label" :aria-pressed="view === i" @click="view = i"><img :src="v.src" alt="" :class="v.cls" loading="lazy"></button></template></div>
+      </div>
+
+      <!-- Info -->
+      <div>
+        <a class="eyebrow hover:text-amberh transition-colors inline-flex items-center min-h-[32px]" :href="'shop.html?brand=' + encodeURIComponent(p.brand)" x-text="p.brand + ' · ' + p.region"></a>
+        <h1 class="mt-1 pdp-title" x-text="p.name"></h1>
+        <p class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-4 text-sm"><span class="flex gap-0.5" role="img" aria-label="Rating contoh 5 dari 5"><template x-for="n in 5" :key="n"><svg class="icon icon-sm star" aria-hidden="true"><use href="#i-star"></use></svg></template></span><span class="muted">[PLACEHOLDER: rating & jumlah ulasan]</span></p>
+        <p class="price mt-6 flex flex-wrap items-baseline gap-x-3"><span class="text-amber font-semibold text-[28px]" x-text="TWR.rp(TWR.finalPrice(size))"></span><template x-if="size.salePrice"><span class="flex items-baseline gap-3"><s class="muted" x-text="TWR.rp(size.price)"></s><span class="text-sm" x-text="'Hemat ' + TWR.rp(size.price - size.salePrice)"></span></span></template></p>
+        <p class="mt-5 max-w-[60ch]" x-text="p.description"></p>
+
+        <div class="mt-7" x-show="sizes.length"><p class="field-label">Ukuran</p><div class="flex flex-wrap gap-2" role="group" aria-label="Pilih ukuran"><template x-for="s in sizes" :key="s.volume"><button type="button" class="chip num min-w-[84px]" :aria-pressed="vol === s.volume" @click="vol = s.volume" x-text="s.volume"></button></template></div></div>
+
+        <div class="mt-6" x-ref="buy"><p class="field-label">Jumlah</p>
+          <div class="grid grid-cols-[auto_1fr] gap-3"><div class="stepper"><button type="button" aria-label="Kurangi jumlah" :disabled="qty <= 1" @click="qty--"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-minus"></use></svg></button><output class="num" x-text="qty"></output><button type="button" aria-label="Tambah jumlah" :disabled="qty >= 99" @click="qty++"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"></use></svg></button></div>
+            <button type="button" class="btn btn-primary" @click="$store.cart.add(p.id, qty, vol)">Tambah ke Keranjang</button></div>
+          <div class="grid grid-cols-[1fr_auto] gap-3 mt-3"><a class="btn btn-outline" :href="waHref" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-message-circle"></use></svg>Beli via WhatsApp</a>
+            <button type="button" class="chip wish w-12 !p-0" :aria-pressed="$store.wish.has(p.id)" @click="$store.wish.toggle(p.id)" aria-label="Simpan ke wishlist"><svg class="icon icon-heart" aria-hidden="true"><use href="#i-heart"></use></svg></button></div></div>
+
+        <ul class="mt-8 border-y border-line py-5 grid gap-4 text-[15px]">
+          <li class="flex gap-3"><span class="text-amber"><svg class="icon" aria-hidden="true"><use href="#i-truck"></use></svg></span>Instant, same day, atau reguler ke seluruh area jangkauan kurir</li>
+          <li class="flex gap-3"><span class="text-amber"><svg class="icon" aria-hidden="true"><use href="#i-shield-check"></use></svg></span>100% original</li>
+          <li class="flex gap-3"><span class="text-amber"><svg class="icon" aria-hidden="true"><use href="#i-package"></use></svg></span>Kemasan discreet, tanpa tulisan isi paket</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Tabs (desktop) / accordion (mobile) -->
+    <section class="wrap mt-10 lg:mt-20" aria-label="Informasi produk">
+      <div class="hidden md:flex gap-8 border-b border-line" role="tablist"><template x-for="t in tabs" :key="t.id"><button type="button" role="tab" class="tab" :id="'tab-' + t.id" :aria-selected="tab === t.id" :aria-controls="'panel-' + t.id" :tabindex="tab === t.id ? 0 : -1" @click="tab = t.id" @keydown.right.prevent="move(1)" @keydown.left.prevent="move(-1)" x-text="t.label"></button></template></div>
+      <div class="pdp-panels">
+        <template x-for="t in tabs" :key="t.id"><div class="border-b border-line md:border-0">
+          <button type="button" class="acc-btn md:hidden" :aria-expanded="tab === t.id" :aria-controls="'panel-' + t.id" @click="tab = tab === t.id ? null : t.id"><span x-text="t.label"></span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button>
+          <div class="fold" :id="'panel-' + t.id" :class="tab === t.id && 'is-open'"><div><div class="pb-6 md:py-9" x-html="panel(t.id)"></div></div></div></div></template>
+      </div>
+    </section>
+
+    <section class="section" x-show="pairs.length"><div class="wrap"><div class="section-head"><h2>Cocok dipadukan dengan</h2></div><div class="grid-products"><template x-for="x in pairs" :key="x.id"><div x-html="TWR.card(x)"></div></template></div></div></section>
+
+    <section class="section bg-surface border-t border-line" x-data="rail"><div class="wrap"><div class="section-head"><h2>Kamu mungkin suka</h2><div class="flex gap-2">
+        <button type="button" class="chip rail-btn" aria-label="Geser ke kiri" :disabled="atStart" @click="go(-1)"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg></button><button type="button" class="chip rail-btn" aria-label="Geser ke kanan" :disabled="atEnd" @click="go(1)"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button></div></div>
+      <div class="rail rail-products bleed" x-ref="rail" @scroll.passive.throttle.100ms="update()"><template x-for="x in similar" :key="x.id"><div x-html="TWR.card(x)"></div></template></div></div></section>
+
+    <!-- Bar beli (mobile) -->
+    <div class="buybar lg:hidden"><p class="min-w-0"><span class="block text-[13px] muted truncate" x-text="vol + ' · ' + qty + ' item'"></span><span class="price block font-semibold text-amber text-[18px]" x-text="TWR.rp(TWR.finalPrice(size) * qty)"></span></p><button type="button" class="btn btn-primary" @click="$store.cart.add(p.id, qty, vol)">Tambah</button></div>
+  </div></template>
+</main>
+<script>
+document.addEventListener('alpine:init', () => Alpine.data('product', () => {
+  const p = TWR.get(TWR.param('id')) || (TWR.param('id') ? null : TWR.P[0]);
+  const others = p ? TWR.P.filter((x) => x.id !== p.id) : [];
+  const score = (x) => (x.subcategory === p.subcategory ? 4 : 0) + (x.category === p.category ? 3 : 0) + (x.brand === p.brand ? 2 : 0) + (x.country === p.country ? 1 : 0) + x.popularity / 100;
+  const PAIR = { whisky: ['fever-tree-soda', 'fever-tree-ginger-ale', 'glencairn-set-2', 'riedel-rocks-set-2'], spirits: ['fever-tree-tonic', 'fever-tree-ginger-ale', 'fever-tree-soda', 'riedel-rocks-set-2'], koleksi: ['fever-tree-soda', 'fever-tree-ginger-ale', 'glencairn-set-2', 'riedel-rocks-set-2'], mixers: ['hendricks-gin', 'suntory-toki', 'jameson', 'roku-gin'], glassware: ['balvenie-12-doublewood', 'lagavulin-16', 'nikka-from-the-barrel', 'woodford-reserve'] };
+  const SERVE = {
+    whisky: 'Saran penyajian: mulai neat sekitar 30 ml di gelas tulip. Tambahkan beberapa tetes air untuk membuka aroma, atau satu es besar kalau ingin lebih ringan. Simpan botol tegak, jauh dari sinar matahari.',
+    spirits: 'Saran penyajian: coba dulu sedikit tanpa campuran supaya kenal karakternya, lalu lanjutkan dengan mixer dingin dan es yang cukup. Simpan botol tegak di tempat sejuk.',
+    wine: 'Saran penyajian: red wine paling enak sekitar 16-18 derajat, white wine sekitar 8-10 derajat. Setelah dibuka, habiskan dalam dua sampai tiga hari.',
+    sparkling: 'Saran penyajian: dinginkan sampai sekitar 8 derajat, buka perlahan sambil memutar botolnya, dan tuang di gelas yang agak ramping.',
+    'sake-soju': 'Saran penyajian: sajikan dingin di gelas kecil. Setelah dibuka, simpan di kulkas.',
+    beer: 'Saran penyajian: dinginkan, lalu tuang miring ke gelas bersih supaya busanya rapi.',
+    mixers: 'Saran penyajian: dinginkan dulu sebelum dibuka, dan tuang perlahan lewat sisi gelas supaya gelembungnya tidak cepat hilang.',
+    glassware: 'Perawatan: cuci dengan tangan memakai air hangat dan sedikit sabun, lalu keringkan dengan kain halus tanpa serat.',
+    koleksi: 'Paket ini dikemas dalam satu boks dan siap diserahkan sebagai hadiah.',
+  };
+  const scene = p && ['whisky', 'koleksi'].includes(p.category) ? ['assets/img/scenes/guide-pour.webp', 'Rocks glass berisi whisky dan es'] : ['assets/img/scenes/store.webp', 'Rak botol dengan cahaya hangat'];
+  return {
+    p,
+    cat: p && TWR.category(p.category),
+    vol: p && p.volume, qty: 1, view: 0, tab: 'deskripsi',
+    sizes: (p && p.sizes) || [],
+    views: p ? [
+      { src: p.image, alt: p.name, label: 'Tampilan botol', cls: '' },
+      { src: p.image, alt: 'Detail label ' + p.name, label: 'Detail label', cls: 'is-close' },
+      { src: scene[0], alt: scene[1], label: 'Suasana', cls: '' },
+    ] : [],
+    pairs: p ? TWR.pick(PAIR[p.category] || []).filter((x) => x.id !== p.id) : [],
+    similar: p ? [...others].sort((a, b) => score(b) - score(a)).slice(0, 8) : [],
+    tabs: [{ id: 'deskripsi', label: 'Deskripsi' }, ...(p && p.tasting ? [{ id: 'tasting', label: 'Tasting Notes' }] : []), { id: 'detail', label: 'Detail' }, { id: 'pengiriman', label: 'Pengiriman' }],
+    get size() { return TWR.sizeOf(p, this.vol); },
+    get waHref() { return TWR.wa(`Halo The Whisky Reserve, saya ingin memesan ${p.name} (${this.vol}) sebanyak ${this.qty}. Apakah stoknya ada?`); },
+    init() { if (p) { document.title = p.name + ' | The Whisky Reserve'; Alpine.store('ui').waHref = TWR.wa(`Halo The Whisky Reserve, saya ingin bertanya soal ${p.name}.`); } else document.body.classList.remove('has-buybar'); },
+    move(d) { const i = this.tabs.findIndex((t) => t.id === this.tab); this.tab = this.tabs[(i + d + this.tabs.length) % this.tabs.length].id; document.getElementById('tab-' + this.tab).focus(); },
+    panel(id) {
+      const e = TWR.esc;
+      if (id === 'deskripsi') return `<div class="prose max-w-[68ch]"><p>${SERVE[p.category]}</p>${p.contents ? `<p>Isi paket:</p><ul>${p.contents.map((c) => `<li>${e(c)}</li>`).join('')}</ul>` : ''}<p class="muted">Cerita produk lebih lengkap: [COPY DARI KLIEN]</p></div>`;
+      if (id === 'tasting') return `<dl class="tasting">${[['Aroma', 'nose'], ['Rasa', 'palate'], ['Finish', 'finish']].map(([l, k]) => `<div><dt>${l}</dt><dd>${e(p.tasting[k])}</dd></div>`).join('')}</dl>`;
+      if (id === 'detail') return `<dl class="specs">${[['Negara', p.country], ['Region', p.region], ['Umur', p.age ? p.age + ' tahun' : p.category === 'whisky' ? 'NAS (tanpa keterangan umur)' : null], ['ABV', p.abv ? String(p.abv).replace('.', ',') + '%' : null], ['Cask', p.cask], ['Volume', this.sizes.length ? this.sizes.map((s) => s.volume).join(', ') : p.volume]].filter((r) => r[1]).map(([l, v]) => `<div><dt>${l}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>`;
+      return `<dl class="specs">${TWR.C.shipping.map((s) => `<div><dt>${e(s.name)} (${e(s.courier)})</dt><dd>${e(s.eta)}, mulai ${TWR.rp(s.price)}</dd></div>`).join('')}</dl><p class="muted text-sm mt-5 max-w-[68ch]">Paket hanya diserahkan ke penerima berusia 21 tahun ke atas. Kurir dapat meminta kartu identitas.</p>`;
+    },
+  };
+}));
+TWR.bottom('shop');
+</script>
+</body>
+</html>

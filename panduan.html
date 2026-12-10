@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Panduan | The Whisky Reserve</title>
+  <meta name="description" content="Panduan singkat mengenal, menikmati, dan menghadiahkan whisky.">
+  <meta name="robots" content="noindex"><!-- prototype: hapus saat situs final tayang -->
+  <meta name="theme-color" content="#0E0C0A">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <link rel="stylesheet" href="assets/css/utilities.css">
+  <script>try { if (localStorage.getItem('twr_age_ok') === 'true') document.documentElement.classList.add('age-ok') } catch (e) {}</script>
+  <script src="assets/data/config.js"></script>
+  <script src="assets/js/tailwind.config.js"></script>
+  <script src="assets/data/products.js"></script>
+  <script src="assets/data/guides.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/components.js"></script>
+  <script defer blocking="render" src="https://cdn.jsdelivr.net/npm/@alpinejs/focus@3.14.9/dist/cdn.min.js"></script>
+  <script defer blocking="render" src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+</head>
+<body x-data>
+<script>TWR.top('panduan')</script>
+<main id="main" x-data="{ g: TWR_GUIDES.find(g => g.id === TWR.param('id')) || null }" x-init="if (g) document.title = g.title + ' | The Whisky Reserve'">
+  <template x-if="!g"><div class="wrap pt-8 lg:pt-14 pb-14 lg:pb-24"><h1>Panduan</h1><p class="muted mt-3 max-w-[60ch]">Bacaan singkat supaya botol pertama, kedua, dan kesepuluh sama-sama tepat.</p>
+    <div class="guide-grid mt-8 lg:mt-12"><template x-for="x in TWR_GUIDES" :key="x.id"><a class="guide-card" :href="'panduan.html?id=' + x.id"><span class="zoom"><img :src="x.image" width="1200" height="900" :alt="x.alt"></span><span class="block"><span class="h3 display block" x-text="x.title"></span><span class="block muted mt-2 text-[15px]" x-text="x.excerpt"></span></span></a></template></div></div></template>
+
+  <template x-if="g"><div>
+    <article>
+      <div class="wrap pt-6 lg:pt-10"><nav aria-label="Breadcrumb" class="crumbs"><ol><li><a href="index.html">Home</a></li><li><a href="panduan.html">Panduan</a></li><li aria-current="page" x-text="g.title"></li></ol></nav>
+        <div class="max-w-[820px] mx-auto mt-6 lg:mt-12 lg:text-center"><h1 x-text="g.title"></h1><p class="muted mt-4 text-[18px]" x-text="g.excerpt"></p></div>
+        <img :src="g.image" :alt="g.alt" width="1200" height="900" class="w-full aspect-[4/3] lg:aspect-[21/9] object-cover rounded-lg mt-8 lg:mt-12"></div>
+      <div class="wrap mt-10 lg:mt-14"><div class="prose max-w-[66ch] mx-auto text-[17px] leading-[1.75]"><template x-for="(s, i) in g.body" :key="i"><section><h2 x-show="s[0]" x-text="s[0]"></h2><template x-for="t in s[1]" :key="t"><p x-text="t"></p></template></section></template></div></div>
+    </article>
+    <section class="section"><div class="wrap"><div class="section-head"><h2>Botol dari artikel ini</h2></div><div class="grid-products"><template x-for="p in TWR.pick(g.products)" :key="p.id"><div x-html="TWR.card(p)"></div></template></div></div></section>
+    <section class="section bg-surface border-t border-line"><div class="wrap"><div class="section-head"><h2>Baca juga</h2></div><div class="grid md:grid-cols-2 gap-8"><template x-for="x in TWR_GUIDES.filter(x => x.id !== g.id)" :key="x.id"><a class="guide-row" :href="'panduan.html?id=' + x.id"><span class="zoom"><img :src="x.image" :alt="x.alt" width="1200" height="900" loading="lazy"></span><span><span class="h3 display block" x-text="x.title"></span><span class="block muted mt-2 text-[15px]" x-text="x.excerpt"></span></span></a></template></div></div></section>
+  </div></template>
+</main>
+<script>TWR.bottom('panduan')</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Brands | The Whisky Reserve</title>
+  <meta name="description" content="Semua brand whisky, spirits, wine, dan glassware dari A sampai Z.">
+  <meta name="robots" content="noindex"><!-- prototype: hapus saat situs final tayang -->
+  <meta name="theme-color" content="#0E0C0A">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <link rel="stylesheet" href="assets/css/utilities.css">
+  <script>try { if (localStorage.getItem('twr_age_ok') === 'true') document.documentElement.classList.add('age-ok') } catch (e) {}</script>
+  <script src="assets/data/config.js"></script>
+  <script src="assets/js/tailwind.config.js"></script>
+  <script src="assets/data/products.js"></script>
+  <script src="assets/data/guides.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/components.js"></script>
+  <script defer blocking="render" src="https://cdn.jsdelivr.net/npm/@alpinejs/focus@3.14.9/dist/cdn.min.js"></script>
+  <script defer blocking="render" src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+</head>
+<body x-data>
+<script>TWR.top('brands')</script>
+<main id="main" x-data="{ q: '', letters: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),
+    key(n) { return n.normalize('NFD')[0].toUpperCase() },
+    get list() { const s = this.q.toLowerCase().trim(); return TWR.brands.filter(b => b.name.toLowerCase().includes(s)) },
+    get groups() { return this.letters.map(l => ({ l, items: this.list.filter(b => this.key(b.name) === l) })).filter(g => g.items.length) },
+    has(l) { return this.groups.some(g => g.l === l) } }">
+  <div class="wrap pt-8 lg:pt-14 grid lg:grid-cols-[1fr_360px] gap-6 items-end">
+    <div><h1>Brands</h1><p class="muted mt-3 max-w-[60ch]">Rumah-rumah distillery dan produsen yang kami bawa. Pilih satu untuk melihat semua botolnya.</p></div>
+    <label class="field"><span>Cari brand</span><input class="input" type="search" x-model="q" placeholder="Misalnya Nikka" autocomplete="off"></label>
+  </div>
+  <nav class="az" aria-label="Indeks A sampai Z"><div class="wrap"><ul class="rail bleed"><template x-for="l in letters" :key="l"><li><a :href="has(l) ? '#' + l : null" :class="!has(l) && 'is-off'" :aria-disabled="!has(l)" x-text="l"></a></li></template></ul></div></nav>
+  <div class="wrap pb-14 lg:pb-24">
+    <p x-cloak x-show="!groups.length" class="muted py-20 text-center">Brand itu belum ada di katalog kami. Tanya lewat WhatsApp, siapa tahu bisa kami carikan.</p>
+    <template x-for="g in groups" :key="g.l"><section class="brand-group" :id="g.l" :aria-label="'Brand berawalan ' + g.l"><h2 x-text="g.l"></h2>
+      <ul><template x-for="b in g.items" :key="b.name"><li><a class="brand-tile" :href="'shop.html?brand=' + encodeURIComponent(b.name)"><span><span class="block" x-text="b.name"></span><span class="brand-count num" x-text="b.count + ' produk'"></span></span></a></li></template></ul></section></template>
+    <p class="muted text-sm mt-10">Nama brand ditampilkan sebagai teks di prototype. Logo resmi menyusul setelah izin pemakaian dari distributor: [PLACEHOLDER].</p>
+  </div>
+</main>
+<script>TWR.bottom('brands')</script>
+</body>
+</html>

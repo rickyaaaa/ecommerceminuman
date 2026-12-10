@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Belanja | The Whisky Reserve</title>
+  <meta name="description" content="Semua whisky, spirits, wine, dan gift set. Saring berdasarkan region, brand, umur, dan harga.">
+  <meta name="robots" content="noindex"><!-- prototype: hapus saat situs final tayang -->
+  <meta name="theme-color" content="#0E0C0A">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <link rel="stylesheet" href="assets/css/utilities.css">
+  <script>try { if (localStorage.getItem('twr_age_ok') === 'true') document.documentElement.classList.add('age-ok') } catch (e) {}</script>
+  <script src="assets/data/config.js"></script>
+  <script src="assets/js/tailwind.config.js"></script>
+  <script src="assets/data/products.js"></script>
+  <script src="assets/data/guides.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/components.js"></script>
+  <script defer blocking="render" src="https://cdn.jsdelivr.net/npm/@alpinejs/focus@3.14.9/dist/cdn.min.js"></script>
+  <script defer blocking="render" src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+</head>
+<body x-data>
+<script>TWR.top(TWR.param('promo') ? 'promo' : TWR.param('cat') || 'shop')</script>
+<main id="main" x-data="shop">
+  <div class="wrap pt-6 lg:pt-10">
+    <nav aria-label="Breadcrumb" class="crumbs"><ol><li><a href="index.html">Home</a></li><li><a href="shop.html">Belanja</a></li><template x-if="title !== 'Semua Produk'"><li aria-current="page" x-text="title"></li></template></ol></nav>
+    <div class="mt-4 lg:mt-6 max-w-[68ch]">
+      <h1 x-text="title">Semua Produk</h1>
+      <p class="muted mt-3" x-text="desc">Seluruh katalog kami dalam satu halaman.</p>
+    </div>
+  </div>
+
+  <div class="wrap pt-8 pb-14 lg:pb-24 lg:grid lg:grid-cols-[264px_1fr] lg:gap-12">
+    <!-- Filter: sidebar di desktop, bottom sheet di mobile -->
+    <aside class="filter-panel" :class="$store.ui.panel === 'filter' && 'is-open'" x-trap.noscroll="$store.ui.panel === 'filter'" @keydown.escape.window="$store.ui.panel === 'filter' && $store.ui.close()" aria-label="Filter produk">
+      <div class="drawer-head lg:hidden"><p class="display text-[24px]">Filter</p><button type="button" class="icon-btn" aria-label="Tutup filter" autofocus @click="$store.ui.close()"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button></div>
+      <div class="filter-body">
+        <div class="hidden lg:flex items-center justify-between min-h-[44px]"><p class="display text-[24px]">Filter</p><button type="button" class="text-sm muted hover:text-amberh underline underline-offset-4 min-h-[44px]" x-show="chips.length" x-cloak @click="reset()">Hapus semua</button></div>
+        <label class="check border-b border-line py-2"><input type="checkbox" x-model="f.promo"><span class="box"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span><span class="flex-1">Promo saja</span></label>
+        <template x-for="g in groups" :key="g.key"><section class="border-b border-line" x-show="g.options.length > 1">
+          <button type="button" class="acc-btn" :aria-expanded="isOpen(g.key)" @click="toggleGroup(g.key)"><span><span x-text="g.label"></span><span class="text-amber num" x-show="f[g.key].length" x-text="' (' + f[g.key].length + ')'"></span></span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button>
+          <div class="fold" :class="isOpen(g.key) && 'is-open'"><div><div class="pb-3" :class="g.options.length > 8 && 'max-h-[300px] overflow-y-auto pl-1 -ml-1'">
+            <template x-for="o in g.options" :key="o.value"><label class="check" :class="!o.count && !f[g.key].includes(o.value) && 'opacity-50'"><input type="checkbox" :value="o.value" x-model="f[g.key]"><span class="box"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span><span class="flex-1" x-text="o.label"></span><span class="muted text-[13px] num" x-text="o.count"></span></label></template>
+          </div></div></div>
+        </section></template>
+        <section class="py-4" aria-labelledby="harga-label">
+          <p id="harga-label" class="font-medium">Rentang harga</p>
+          <div class="range-wrap mt-2"><div class="range-track"></div><div class="range-fill" :style="`left:${f.min / MAX * 100}%;right:${100 - f.max / MAX * 100}%`"></div>
+            <input type="range" min="0" :max="MAX" step="50000" x-model.number="f.min" @input="f.min = Math.min(f.min, f.max - 50000)" aria-label="Harga minimum" :aria-valuetext="TWR.rp(f.min)">
+            <input type="range" min="0" :max="MAX" step="50000" x-model.number="f.max" @input="f.max = Math.max(f.max, f.min + 50000)" aria-label="Harga maksimum" :aria-valuetext="TWR.rp(f.max)"></div>
+          <div class="flex justify-between text-sm num"><span x-text="TWR.rp(f.min)"></span><span x-text="TWR.rp(f.max)"></span></div>
+        </section>
+      </div>
+      <div class="drawer-foot lg:hidden grid grid-cols-[auto_1fr] gap-3"><button type="button" class="btn btn-outline" @click="reset()">Hapus</button><button type="button" class="btn btn-primary" @click="$store.ui.close()" x-text="`Lihat ${results.length} produk`"></button></div>
+    </aside>
+
+    <div>
+      <h2 class="sr-only">Daftar produk</h2>
+      <div class="toolbar">
+        <p class="text-[15px] num flex-1" aria-live="polite"><span x-text="results.length"></span> produk</p>
+        <button type="button" class="chip lg:hidden" @click="$store.ui.open('filter')"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-sliders-horizontal"></use></svg>Filter<span class="num" x-show="chips.length" x-cloak x-text="`(${chips.length})`"></span></button>
+        <label><span class="sr-only">Urutkan</span><select class="input sort" x-model="sort"><option value="popular">Terpopuler</option><option value="low">Harga terendah</option><option value="high">Harga tertinggi</option><option value="new">Terbaru</option></select></label>
+      </div>
+      <ul class="flex flex-wrap gap-2 mt-4" x-show="chips.length" x-cloak aria-label="Filter aktif">
+        <template x-for="c in chips" :key="c.key + c.value"><li><button type="button" class="chip" @click="drop(c)" :aria-label="'Hapus filter ' + c.label"><span x-text="c.label"></span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-x"></use></svg></button></li></template>
+        <li><button type="button" class="min-h-[44px] px-2 text-sm muted hover:text-amberh underline underline-offset-4" @click="reset()">Hapus semua</button></li>
+      </ul>
+
+      <div class="grid-products cols-3 mt-6" x-show="!ready" aria-hidden="true"><div class="skeleton aspect-[3/4]"></div><div class="skeleton aspect-[3/4]"></div><div class="skeleton aspect-[3/4]"></div><div class="skeleton aspect-[3/4]"></div><div class="skeleton aspect-[3/4]"></div><div class="skeleton aspect-[3/4]"></div></div>
+      <div class="grid-products cols-3 mt-6" x-cloak x-show="ready && results.length"><template x-for="p in results.slice(0, limit)" :key="p.id"><div x-html="TWR.card(p)"></div></template></div>
+      <div x-cloak x-show="ready && !results.length" class="py-20 text-center grid justify-items-center gap-3">
+        <p class="h3 display">Tidak ada produk yang cocok</p><p class="muted max-w-[40ch]">Longgarkan rentang harga atau hapus salah satu filter untuk melihat lebih banyak botol.</p><button type="button" class="btn btn-outline mt-3" @click="reset()">Hapus semua filter</button></div>
+      <div class="mt-12 text-center" x-cloak x-show="results.length > limit"><p class="muted text-sm mb-4 num" x-text="`Menampilkan ${limit} dari ${results.length} produk`"></p><button type="button" class="btn btn-outline" @click="limit += 12">Muat lebih banyak</button></div>
+    </div>
+  </div>
+</main>
+<script>
+document.addEventListener('alpine:init', () => Alpine.data('shop', () => {
+  const list = (k) => (TWR.param(k) || '').split(',').filter(Boolean);
+  const cat = TWR.category(TWR.param('cat'));
+  const q = TWR.param('q');
+  const MAX = 4000000;
+  const AGES = [
+    { value: 'nas', label: 'NAS', test: (p) => p.category === 'whisky' && !p.age },
+    { value: '12', label: '10-12 tahun', test: (p) => p.age >= 10 && p.age <= 12 },
+    { value: '15', label: '15-16 tahun', test: (p) => p.age >= 15 && p.age <= 16 },
+    { value: '18', label: '18 tahun', test: (p) => p.age === 18 },
+    { value: '21', label: '21+ tahun', test: (p) => p.age >= 21 },
+  ];
+  const base = q ? TWR.search(q) : TWR.P.filter((p) => !cat || p.category === cat.id);
+  const match = {
+    sub: (p, v) => p.subcategory === v,
+    country: (p, v) => p.country === v,
+    brand: (p, v) => p.brand === v,
+    age: (p, v) => AGES.find((a) => a.value === v)?.test(p),
+    size: (p, v) => p.volume === v || (p.sizes || []).some((s) => s.volume === v),
+  };
+  const subs = TWR_CATEGORIES.flatMap((c) => c.subs.map((s) => ({ value: s.id, label: s.name })));
+  const uniq = (fn) => [...new Set(base.flatMap(fn))].sort((a, b) => a.localeCompare(b, 'id', { numeric: true })).map((v) => ({ value: v, label: v }));
+  const options = {
+    sub: subs.filter((s) => base.some((p) => p.subcategory === s.value)),
+    country: uniq((p) => [p.country]),
+    brand: uniq((p) => [p.brand]),
+    age: AGES.filter((a) => base.some(a.test)),
+    size: uniq((p) => [p.volume, ...(p.sizes || []).map((s) => s.volume)]),
+  };
+  const LABEL = { sub: 'Sub-kategori', country: 'Region / Negara', brand: 'Brand', age: 'Umur', size: 'Ukuran botol' };
+  const KEYS = Object.keys(LABEL);
+  const empty = () => ({ sub: [], country: [], brand: [], age: [], size: [], promo: false, min: 0, max: MAX });
+
+  return {
+    MAX,
+    ready: false,
+    limit: 12,
+    sort: ['low', 'high', 'new'].includes(TWR.param('sort')) ? TWR.param('sort') : 'popular',
+    f: { ...empty(), sub: list('sub'), country: list('country'), brand: list('brand'), age: list('age'), size: list('size'), promo: TWR.param('promo') === '1', min: +TWR.param('min') || 0, max: Math.min(MAX, +TWR.param('max') || MAX) },
+    openGroups: ['sub', 'country'],
+    init() {
+      KEYS.forEach((k) => { if (this.f[k].length && !this.openGroups.includes(k)) this.openGroups.push(k); });
+      this.ready = true;
+      this.$watch('f', () => { this.limit = 12; this.sync(); });
+      this.$watch('sort', () => this.sync());
+      document.title = this.title + ' | The Whisky Reserve';
+    },
+    isOpen(k) { return this.openGroups.includes(k); },
+    toggleGroup(k) { this.openGroups = this.isOpen(k) ? this.openGroups.filter((x) => x !== k) : [...this.openGroups, k]; },
+    get title() {
+      if (q) return `Hasil untuk "${q}"`;
+      if (cat) return cat.name;
+      if (this.f.promo) return 'Promo';
+      if (this.f.brand.length === 1 && !this.f.country.length) return this.f.brand[0];
+      if (this.f.country.length === 1 && !this.f.brand.length) return this.f.country[0];
+      return 'Semua Produk';
+    },
+    get desc() {
+      if (q) return 'Dicocokkan dari nama, brand, region, dan kategori.';
+      if (cat) return cat.desc;
+      if (this.f.promo) return 'Botol dan bundling dengan harga khusus selama persediaan ada.';
+      return 'Seluruh katalog kami dalam satu halaman. Saring berdasarkan asal, brand, umur, atau harga.';
+    },
+    passes(p, skip) {
+      const price = TWR.finalPrice(p);
+      return (!this.f.promo || p.salePrice) && price >= this.f.min && (this.f.max >= MAX || price <= this.f.max)
+        && KEYS.every((k) => k === skip || !this.f[k].length || this.f[k].some((v) => match[k](p, v)));
+    },
+    get groups() {
+      return KEYS.map((key) => { const pool = base.filter((p) => this.passes(p, key)); return { key, label: LABEL[key], options: options[key].map((o) => ({ ...o, count: pool.filter((p) => match[key](p, o.value)).length })) }; });
+    },
+    get results() {
+      const by = { popular: (a, b) => b.popularity - a.popularity, low: (a, b) => TWR.finalPrice(a) - TWR.finalPrice(b), high: (a, b) => TWR.finalPrice(b) - TWR.finalPrice(a), new: (a, b) => b.added - a.added };
+      return base.filter((p) => this.passes(p)).sort(by[this.sort]);
+    },
+    get chips() {
+      const out = KEYS.flatMap((k) => this.f[k].map((v) => ({ key: k, value: v, label: [...subs, ...AGES].find((o) => o.value === v && (k === 'sub' || k === 'age'))?.label || v })));
+      if (this.f.promo) out.push({ key: 'promo', value: 1, label: 'Promo saja' });
+      if (this.f.min > 0 || this.f.max < MAX) out.push({ key: 'price', value: 1, label: this.f.min > 0 ? `${TWR.rp(this.f.min)} - ${TWR.rp(this.f.max)}` : `Di bawah ${TWR.rp(this.f.max)}` });
+      return out;
+    },
+    drop(c) {
+      if (c.key === 'promo') this.f.promo = false;
+      else if (c.key === 'price') { this.f.min = 0; this.f.max = MAX; }
+      else this.f[c.key] = this.f[c.key].filter((v) => v !== c.value);
+    },
+    reset() { this.f = empty(); },
+    sync() {
+      const u = new URLSearchParams();
+      if (cat) u.set('cat', cat.id);
+      if (q) u.set('q', q);
+      KEYS.forEach((k) => this.f[k].length && u.set(k, this.f[k].join(',')));
+      if (this.f.promo) u.set('promo', '1');
+      if (this.f.min > 0) u.set('min', this.f.min);
+      if (this.f.max < MAX) u.set('max', this.f.max);
+      if (this.sort !== 'popular') u.set('sort', this.sort);
+      try { history.replaceState(null, '', 'shop.html' + (u.size ? '?' + u : '')); } catch (e) { /* file:// */ }
+    },
+  };
+}));
+TWR.bottom(TWR.param('promo') ? 'promo' : 'shop');
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pesanan Diterima | The Whisky Reserve</title>
+  <meta name="description" content="Ringkasan pesanan dan langkah berikutnya.">
+  <meta name="robots" content="noindex"><!-- prototype: hapus saat situs final tayang -->
+  <meta name="theme-color" content="#0E0C0A">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <link rel="stylesheet" href="assets/css/utilities.css">
+  <script>try { if (localStorage.getItem('twr_age_ok') === 'true') document.documentElement.classList.add('age-ok') } catch (e) {}</script>
+  <script src="assets/data/config.js"></script>
+  <script src="assets/js/tailwind.config.js"></script>
+  <script src="assets/data/products.js"></script>
+  <script src="assets/data/guides.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/components.js"></script>
+  <script defer blocking="render" src="https://cdn.jsdelivr.net/npm/@alpinejs/focus@3.14.9/dist/cdn.min.js"></script>
+  <script defer blocking="render" src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+</head>
+<body x-data>
+<script>TWR.top('cart')</script>
+<main id="main" class="wrap py-12 lg:py-20" x-data="{ o: TWR.store.get('order', null), get msg() { return TWR.wa(`Halo The Whisky Reserve, saya ingin mengonfirmasi pesanan ${this.o?.no}.\n${this.o?.items.map(i => '- ' + i.name + ' (' + i.volume + ') x' + i.qty).join('\n')}\nTotal: ${TWR.rp(this.o?.total)}\nPembayaran: ${this.o?.pay.name}`) } }">
+  <div x-cloak x-show="!o" class="py-16 grid justify-items-center text-center gap-3"><h1>Belum ada pesanan</h1><p class="muted max-w-[40ch]">Ringkasan akan muncul di sini setelah kamu menyelesaikan checkout.</p><a href="shop.html" class="btn btn-primary mt-4">Mulai Belanja</a></div>
+
+  <template x-if="o"><div class="max-w-[720px] mx-auto">
+    <div class="text-center grid justify-items-center">
+      <span class="done-mark"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span>
+      <h1 class="mt-6">Pesanan diterima</h1>
+      <p class="mt-3 muted max-w-[48ch]">Terima kasih. Konfirmasi lewat WhatsApp supaya tim kami bisa langsung menyiapkan paketmu.</p>
+      <p class="mt-5">Nomor order <strong class="num font-semibold text-amber" x-text="o.no"></strong></p>
+      <div class="mt-7 flex flex-col sm:flex-row gap-3 w-full sm:w-auto"><a :href="msg" target="_blank" rel="noopener" class="btn btn-primary"><svg class="icon" aria-hidden="true"><use href="#i-message-circle"></use></svg>Konfirmasi via WhatsApp</a><a href="shop.html" class="btn btn-outline">Lanjut Belanja</a></div>
+    </div>
+    <section class="summary mt-12" aria-labelledby="rk"><h2 id="rk" class="h3">Ringkasan</h2>
+      <ul class="mt-5 space-y-4"><template x-for="i in o.items" :key="i.id + i.volume"><li class="flex gap-3 items-center"><img :src="i.image" alt="" class="w-12 h-16 object-cover rounded-sm border border-line"><div class="flex-1 min-w-0"><p class="text-[15px] leading-snug" x-text="i.name"></p><p class="muted text-[13px] num" x-text="i.volume + ' x ' + i.qty"></p></div><p class="price text-[15px]" x-text="TWR.rp(i.total)"></p></li></template></ul>
+      <dl class="totals mt-5 border-t border-line pt-4"><div><dt>Subtotal</dt><dd class="price" x-text="TWR.rp(o.subtotal)"></dd></div><div x-show="o.discount"><dt>Diskon</dt><dd class="price" x-text="'- ' + TWR.rp(o.discount)"></dd></div><div><dt x-text="'Ongkir ' + o.ship.name"></dt><dd class="price" x-text="TWR.rp(o.ship.price)"></dd></div><div class="grand"><dt>Total</dt><dd class="price" x-text="TWR.rp(o.total)"></dd></div></dl>
+      <dl class="grid sm:grid-cols-2 gap-5 mt-5 border-t border-line pt-5 text-[15px]"><div><dt class="muted text-sm">Dikirim ke</dt><dd class="mt-1"><span class="block font-medium" x-text="o.to.name"></span><span x-text="o.to.address"></span></dd></div><div><dt class="muted text-sm">Pengiriman & pembayaran</dt><dd class="mt-1"><span class="block font-medium" x-text="o.ship.name + ' (' + o.ship.courier + ')'"></span><span class="block" x-text="o.ship.eta"></span><span class="block mt-1" x-text="o.pay.name"></span></dd></div></dl>
+    </section>
+  </div></template>
+</main>
+<script>TWR.bottom('cart')</script>
+</body>
+</html>
