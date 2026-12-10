@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>The Whisky Reserve | Koleksi Whisky Pilihan</title>
   <meta name="description" content="Prototype toko online whisky, spirits, dan gift set. Single malt, Japanese whisky, dan bourbon, lengkap dengan asal, umur, dan catatan rasa.">
-  <link rel="canonical" href="https://demo.ricksitestudio.com/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="id_ID">
   <meta property="og:site_name" content="The Whisky Reserve">
@@ -13,179 +12,119 @@
   <meta property="og:description" content="Prototype toko online whisky, spirits, dan gift set. Single malt, Japanese whisky, dan bourbon, lengkap dengan asal, umur, dan catatan rasa.">
   <meta property="og:image" content="https://demo.ricksitestudio.com/assets/img/scenes/hero.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#0E0C0A">
+  <meta name="robots" content="noindex"><!-- demo: hapus saat situs final tayang -->
+  <meta name="theme-color" content="#A00F12">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cormorant-garamond-latin.woff2" crossorigin>
-  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin>
-  <link rel="preload" as="image" href="assets/img/scenes/hero-m.webp" media="(max-width: 767px)">
-  <link rel="preload" as="image" href="assets/img/scenes/hero.webp" media="(min-width: 768px)">
-  <link rel="stylesheet" href="assets/css/theme.css?v=7f7ad5e9">
-  <link rel="stylesheet" href="assets/css/utilities.css?v=cd9a5777">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/jost-latin.woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/theme.css?v=eecf236e">
+  <link rel="stylesheet" href="assets/css/utilities.css?v=40cff6fa">
   <script>try { if (localStorage.getItem('twr_age_ok') === 'true') document.documentElement.classList.add('age-ok') } catch (e) {}</script>
   <script src="assets/data/config.js?v=36ee5356"></script>
-  <script src="assets/js/tailwind.config.js?v=d7141577"></script>
+  <script src="assets/js/tailwind.config.js?v=ae269036"></script>
   <script src="assets/data/products.js?v=65be4b81"></script>
   <script src="assets/data/guides.js?v=9368c2ed"></script>
-  <script src="assets/js/icons.js?v=38994f80"></script>
-  <script src="assets/js/app.js?v=4d06690e"></script>
-  <script src="assets/js/components.js?v=15999c44"></script>
+  <script src="assets/js/icons.js?v=7b3dee6d"></script>
+  <script src="assets/js/app.js?v=009d6709"></script>
+  <script src="assets/js/components.js?v=53c2a723"></script>
   <script defer blocking="render" src="assets/vendor/alpine-focus-3.14.9.min.js"></script>
   <script defer blocking="render" src="assets/vendor/alpine-3.14.9.min.js"></script>
 </head>
 <body x-data>
 <script>TWR.top('home')</script>
 <main id="main">
+  <h1 class="sr-only">The Whisky Reserve, toko whisky dan spirits online</h1>
 
-  <!-- 1. Hero: satu gambar penuh di desktop, slider 3 banner di mobile -->
-  <section class="hero" aria-label="Sorotan" x-data="{ i: 0 }">
-    <div class="hero-track rail" x-ref="track" @scroll.passive.debounce.60ms="i = Math.round($el.scrollLeft / $el.clientWidth)" tabindex="-1">
-      <div class="hero-slide">
-        <picture>
-          <source media="(min-width: 768px)" srcset="assets/img/scenes/hero.webp" width="2400" height="1300">
-          <img src="assets/img/scenes/hero-m.webp" width="900" height="1100" alt="Botol whisky dan gelas Glencairn dengan cahaya hangat di meja kayu gelap" fetchpriority="high">
-        </picture>
-        <div class="wrap hero-copy"><div>
-          <p class="eyebrow" style="color:var(--text)">Curated Spirits Since <span x-text="TWR.C.tahun">[TAHUN]</span></p>
-          <h1 class="mt-3">Koleksi Whisky Pilihan untuk Setiap Momen</h1>
-          <p class="mt-4 max-w-[42ch] hidden md:block text-[17px]">Botol yang kami pilih satu per satu, dengan catatan rasa yang mudah dipahami dan pengiriman yang rapi.</p>
-          <div class="mt-6 lg:mt-8 flex flex-wrap gap-3"><a href="shop.html?cat=whisky" class="btn btn-primary">Belanja Whisky</a><a href="shop.html?promo=1" class="btn btn-outline hero-ghost">Lihat Promo</a></div>
-        </div></div>
-      </div>
-      <div class="hero-slide md:hidden">
-        <img src="assets/img/scenes/gift-m.webp" width="900" height="1100" alt="Boks hadiah hitam di samping botol whisky" loading="lazy">
-        <div class="wrap hero-copy"><div><p class="h1 display">Gift Set Akhir Tahun</p><p class="mt-3">Botol, gelas, dan boks hadiah. Siap dibawa.</p>
-          <div class="mt-6"><a href="product.html?id=gift-set-macallan" class="btn btn-primary">Lihat Gift Set</a></div></div></div>
-      </div>
-      <div class="hero-slide md:hidden">
-        <img src="assets/img/scenes/mixer-m.webp" width="900" height="1100" alt="Botol whisky dan dua gelas highball berisi es" loading="lazy">
-        <div class="wrap hero-copy"><div><p class="h1 display">Highball, dibuat di rumah</p><p class="mt-3">Satu botol Toki dan enam soda Fever-Tree.</p>
-          <div class="mt-6"><a href="product.html?id=bundle-highball-toki" class="btn btn-primary">Lihat Bundling</a></div></div></div>
-      </div>
+  <!-- 1. Banner utama. Jalan sendiri, berhenti saat disentuh atau diarahkan -->
+  <div class="wrap"><section class="hero" aria-label="Sorotan" x-data="hero" @mouseenter="stop()" @mouseleave="play()" @focusin="stop()" @touchstart.passive="stop()">
+    <div class="hero-track rail" x-ref="track" @scroll.passive.debounce.80ms="i = Math.round($el.scrollLeft / $el.clientWidth)">
+      <a class="hero-slide h-wa" :href="$store.ui.waHref || TWR.wa('Halo The Whisky Reserve, saya ingin memesan.')" href="https://wa.me/" target="_blank" rel="noopener">
+        <span class="hero-text"><span class="big">Pesan lewat <em>WhatsApp</em></span><span class="sub">Pilih botolnya, kami kirim ke rumahmu</span><span class="cta green"><svg class="icon icon-wa" aria-hidden="true"><use href="#i-whatsapp"></use></svg>Chat Sekarang</span></span>
+        <span class="hero-bottles" aria-hidden="true"><img src="assets/img/products/glenfiddich-12.svg" alt="" width="730" height="730"><img src="assets/img/products/johnnie-walker-black-label.svg" alt="" width="730" height="730"><img src="assets/img/products/hennessy-vsop.svg" alt="" width="730" height="730"></span><span class="h21">21+</span></a>
+      <a class="hero-slide h-dark" href="shop.html?cat=whisky">
+        <img class="full" src="assets/img/scenes/hero.webp" alt="" width="2400" height="1300" loading="lazy">
+        <span class="hero-text"><span class="big">Koleksi whisky pilihan</span><span class="sub">Scotch, Jepang, bourbon, sampai Irish</span><span class="cta">Belanja Whisky</span></span><span class="h21">21+</span></a>
+      <a class="hero-slide h-gift" href="shop.html?cat=koleksi">
+        <span class="hero-text"><span class="big">Gift set siap kirim</span><span class="sub">Botol, gelas, dan boks dalam satu paket</span><span class="cta">Lihat Gift Set</span></span>
+        <span class="hero-bottles" aria-hidden="true"><img src="assets/img/products/bundle-duo-glencairn.svg" alt="" width="730" height="730" loading="lazy"><img src="assets/img/products/gift-set-macallan.svg" alt="" width="730" height="730" loading="lazy"><img src="assets/img/products/bundle-highball-toki.svg" alt="" width="730" height="730" loading="lazy"></span><span class="h21">21+</span></a>
     </div>
-    <div class="hero-dots md:hidden">
-      <template x-for="n in 3" :key="n"><button type="button" :aria-label="'Banner ' + n" :aria-current="i === n - 1" @click="$refs.track.scrollTo({ left: (n - 1) * $refs.track.clientWidth, behavior: 'smooth' })"><span></span></button></template>
-    </div>
-  </section>
+    <div class="hero-dots"><template x-for="n in 3" :key="n"><button type="button" :aria-label="'Banner ' + n" :aria-current="i === n - 1" @click="to(n - 1)"><span></span></button></template></div>
+  </section></div>
 
   <!-- 2. Kategori -->
-  <section aria-label="Kategori" class="border-b border-line bg-surface">
-    <div class="wrap"><ul class="rail cat-row bleed" x-data>
-      <template x-for="c in TWR_CATEGORIES.filter(c => c.id !== 'koleksi')" :key="c.id"><li>
-        <a :href="'shop.html?cat=' + c.id" class="cat-link"><svg class="icon" aria-hidden="true"><use :href="'#i-' + c.icon"></use></svg><span x-text="c.short || c.name"></span></a></li></template>
-    </ul></div>
+  <nav class="wrap" aria-label="Kategori"><script>
+    TWR.put('<ul class="rail cat-row bleed">' + [
+      ['whisky', 'Whisky', '#A3631E', 'macallan-12-sherry-oak'], ['wine', 'Wine', '#8E1F3C', 'penfolds-bin-389'], ['spirits', 'Spirits', '#2F8F9D', 'hendricks-gin'],
+      ['sparkling', 'Sparkling', '#E3B23C', 'moet-imperial'], ['sake-soju', 'Sake & Soju', '#5AA469', 'jinro-chamisul-original'], ['beer', 'Beer', '#E9822B', 'asahi-super-dry'],
+      ['mixers', 'Mixers', '#4B77BE', 'fever-tree-tonic'], ['glassware', 'Glassware', '#7C6A9C', 'glencairn-set-2', 1], ['koleksi', 'Gift Set', '#D32234', 'gift-set-macallan', 1],
+    ].map(([id, label, bg, p, small]) => `<li><a class="cat-link" href="shop.html?cat=${id}"><span class="disc" style="background:${bg}"><img class="${small ? 'small' : ''}" src="${TWR.get(p).image}" alt="" width="730" height="730"></span>${label}</a></li>`).join('') + '</ul>');
+  </script></nav>
+
+  <section class="section wrap">
+    <div class="section-head"><h2>Brand Spotlight ⭐</h2><a class="pill" href="brands.html">Lihat Semua</a></div>
+    <script>TWR.put(TWR.banners('spot', [
+      { title: 'The Macallan', text: 'Sherry oak dari Speyside', bg: '#7A1620', href: 'shop.html?brand=Macallan', items: ['macallan-12-sherry-oak', 'macallan-15-double-cask'] },
+      { title: 'Suntory', text: 'Hibiki, Yamazaki, Toki', bg: '#1F3A5F', href: 'shop.html?brand=Suntory', items: ['hibiki-japanese-harmony', 'yamazaki-12'], flip: 1 },
+      { title: 'Johnnie Walker', text: 'Black Label & Blue Label', bg: '#8F5F08', href: 'shop.html?brand=Johnnie%20Walker', items: ['johnnie-walker-black-label', 'johnnie-walker-blue-label'] },
+      { title: 'Glenfiddich', text: 'Umur 12, 15, dan 18 tahun', bg: '#23614A', href: 'shop.html?brand=Glenfiddich', items: ['glenfiddich-12', 'glenfiddich-18'], flip: 1 },
+      { title: 'Nikka', text: 'From The Barrel & Yoichi', bg: '#2B2B2B', href: 'shop.html?brand=Nikka', items: ['nikka-from-the-barrel', 'nikka-yoichi'] },
+    ]))</script>
   </section>
 
-  <!-- 3. Brand Spotlight -->
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head"><h2>Brand Spotlight</h2><a href="brands.html" class="link-more">Semua brand <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a></div>
-      <ul class="brand-row rail bleed">
-        <template x-for="b in ['Macallan','Glenfiddich','Johnnie Walker','Nikka','Suntory','Monkey Shoulder','Hennessy','Balvenie']" :key="b">
-          <li><a class="brand-tile" :href="'shop.html?brand=' + encodeURIComponent(b)" x-text="b"></a></li></template>
-      </ul>
-    </div>
+  <section class="section wrap">
+    <div class="section-head"><h2>Hot Deals 🔥</h2><a class="pill" href="shop.html?promo=1">Lihat Semua</a></div>
+    <script>TWR.put(TWR.banners('deals', [
+      { title: 'Beli 2 gratis gelas', text: 'Duo Glenfiddich 12 + Glencairn', bg: '#0C6B2E', href: 'product.html?id=bundle-duo-glencairn', items: ['bundle-duo-glencairn'] },
+      { title: 'Gift set akhir tahun', text: 'Macallan 12 dalam boks hadiah', bg: '#D32234', href: 'product.html?id=gift-set-macallan', items: ['gift-set-macallan'] },
+      { title: 'Highball di rumah', text: 'Suntory Toki + 6 soda', bg: '#2476B5', href: 'product.html?id=bundle-highball-toki', items: ['bundle-highball-toki'] },
+      { title: 'Di bawah 1 juta', text: 'Botol enak, harga ringan', bg: '#F2B632', ink: '#2B0B05', href: 'shop.html?cat=whisky&max=1000000', items: ['monkey-shoulder', 'jameson'] },
+    ]))</script>
   </section>
 
-  <!-- 4. Promo Spesial -->
-  <section class="pb-14 lg:pb-24">
-    <div class="wrap">
-      <div class="section-head"><h2>Promo Spesial</h2><a href="shop.html?promo=1" class="link-more">Semua promo <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a></div>
-      <div class="promo-grid">
-        <a href="product.html?id=bundle-duo-glencairn" class="promo-card promo-lg"><span class="zoom"><img src="assets/img/scenes/promo-duo.webp" width="1200" height="900" alt="Dua botol whisky dengan gelas Glencairn" loading="lazy"></span>
-          <span class="promo-copy"><span class="h2 display">Beli 2 Gratis Gelas Glencairn</span><span class="promo-sub">Dua botol Glenfiddich 12, satu gelas untuk mencicipinya dengan benar.</span><span class="link-more">Ambil bundling <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span></span></a>
-        <a href="product.html?id=gift-set-macallan" class="promo-card"><span class="zoom"><img src="assets/img/scenes/promo-gift.webp" width="1200" height="900" alt="Boks hadiah hitam dan botol whisky" loading="lazy"></span>
-          <span class="promo-copy"><span class="h3 display">Gift Set Akhir Tahun</span><span class="link-more">Lihat gift set <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span></span></a>
-        <a href="product.html?id=bundle-highball-toki" class="promo-card"><span class="zoom"><img src="assets/img/scenes/promo-mixer.webp" width="1200" height="900" alt="Whisky dan dua gelas highball" loading="lazy"></span>
-          <span class="promo-copy"><span class="h3 display">Bundling Whisky + Mixer</span><span class="link-more">Lihat bundling <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span></span></a>
-      </div>
-    </div>
+  <section class="section wrap">
+    <div class="section-head"><h2>Paling Laris 📈</h2><a class="pill" href="shop.html">Lihat Semua</a></div>
+    <script>TWR.put(TWR.rail(TWR.best))</script>
   </section>
 
-  <!-- 5. Harga Spesial -->
-  <section class="section bg-surface border-y border-line" x-data="rail">
-    <div class="wrap">
-      <div class="section-head"><h2>Harga Spesial</h2>
-        <div class="flex items-center gap-2"><a href="shop.html?promo=1" class="link-more md:mr-3">Lihat semua <svg class="icon icon-sm md:hidden" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
-          <button type="button" class="chip rail-btn" aria-label="Geser ke kiri" :disabled="atStart" @click="go(-1)"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg></button>
-          <button type="button" class="chip rail-btn" aria-label="Geser ke kanan" :disabled="atEnd" @click="go(1)"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button></div></div>
-      <div class="rail rail-products bleed" x-ref="rail" @scroll.passive.throttle.100ms="update()" @resize.window.debounce="update()">
-        <template x-for="p in TWR.sale" :key="p.id"><div x-html="TWR.card(p)"></div></template>
-      </div>
-    </div>
+  <section class="section wrap">
+    <div class="section-head"><h2>Pilihan Kami 👍</h2><a class="pill" href="shop.html?cat=whisky">Lihat Semua</a></div>
+    <script>TWR.put(TWR.rail(['yamazaki-12', 'lagavulin-16', 'glenfiddich-18', 'johnnie-walker-blue-label', 'remy-martin-xo', 'woodford-reserve', 'talisker-10', 'dassai-45', 'diplomatico-reserva', 'veuve-clicquot', 'penfolds-bin-389', 'makers-mark']))</script>
   </section>
 
-  <!-- 6. Paling Laris -->
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head"><h2>Paling Laris</h2><a href="shop.html" class="link-more">Lihat semua <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a></div>
-      <div class="grid-products"><template x-for="p in TWR.best.slice(0, 8)" :key="p.id"><div x-html="TWR.card(p)"></div></template></div>
-    </div>
+  <section class="section wrap country">
+    <div class="section-head"><h2>Jelajahi Negara 🌏</h2><a class="pill" href="shop.html">Lihat Semua</a></div>
+    <script>
+      const COLORS = { Scotland: '#1F4E9E', Japan: '#B3202C', USA: '#2B3F73', Ireland: '#1D7A46', France: '#4A4FA3', Taiwan: '#A63A50', Australia: '#B9770E', Mexico: '#21705A' };
+      TWR.put(`<div class="rail-wrap" x-data="rail"><ul class="rail bleed" x-ref="rail" @scroll.passive.throttle.100ms="update()" @resize.window.debounce="update()">${TWR_REGIONS.map((r) => {
+        const list = TWR.P.filter((p) => p.country === r.name && !['mixers', 'glassware', 'koleksi'].includes(p.category)).sort((a, b) => b.popularity - a.popularity).slice(0, 2);
+        return `<li><a class="ctry" style="--c:${COLORS[r.name] || '#5B5B5B'}" href="shop.html?country=${encodeURIComponent(r.name)}"><img class="map" src="assets/img/regions/${r.slug}.svg" alt="" width="400" height="400" loading="lazy"><span class="duo" aria-hidden="true">${list.map((p) => `<img src="${p.image}" alt="" width="730" height="730" loading="lazy">`).join('')}</span><b>${r.name}</b></a></li>`;
+      }).join('')}</ul>${TWR.arrows}</div>`);
+    </script>
   </section>
 
-  <!-- 7. Pilihan Kurator -->
-  <section class="curator section" x-data="{ p: TWR.get('balvenie-12-doublewood') }" aria-labelledby="kurator">
-    <div class="wrap curator-grid">
-      <div class="curator-art">
-        <a :href="'product.html?id=' + p.id" class="zoom" :aria-label="'Lihat ' + p.name"><img :src="p.image" width="600" height="800" alt="" loading="lazy"></a>
-        <div class="zoom"><img src="assets/img/scenes/nose.webp" width="1200" height="900" alt="Gelas Glencairn berisi whisky berwarna madu" loading="lazy"></div>
-      </div>
-      <div class="curator-copy">
-        <h2 id="kurator">Pilihan Kurator</h2>
-        <p class="h3 display mt-5" x-text="p.name"></p>
-        <p class="mt-3 max-w-[52ch]">Kalau hanya boleh menyimpan satu botol untuk semua tamu, kami memilih yang ini. Madunya jelas, kayunya halus, dan tidak menuntut apa pun dari yang meminumnya.</p>
-        <dl class="notes mt-7"><div><dt>Aroma</dt><dd>Vanila</dd></div><div><dt>Rasa</dt><dd>Madu</dd></div><div><dt>Finish</dt><dd>Oak</dd></div></dl>
-        <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4"><span class="price text-amber font-semibold text-[22px]" x-text="TWR.rp(p.price)"></span>
-          <button type="button" class="btn btn-primary" @click="$store.cart.add(p.id)">Tambah ke Keranjang</button><a class="link" :href="'product.html?id=' + p.id">Baca catatan rasa</a></div>
-      </div>
-    </div>
+  <section class="section wrap">
+    <div class="section-head"><h2>Baru Datang 🆕</h2><a class="pill" href="shop.html?sort=new">Lihat Semua</a></div>
+    <script>TWR.put(TWR.rail(TWR.fresh))</script>
   </section>
 
-  <!-- 8. Baru Datang -->
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head"><h2>Baru Datang</h2><a href="shop.html?sort=new" class="link-more">Lihat semua <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a></div>
-      <div class="grid-products"><template x-for="p in TWR.fresh.slice(0, 4)" :key="p.id"><div x-html="TWR.card(p)"></div></template></div>
-    </div>
+  <section class="section wrap grid gap-5 lg:gap-8">
+    <div class="strip"><b>Mau cepat? Pesan lewat WhatsApp</b><a class="btn btn-white" :href="TWR.wa('Halo The Whisky Reserve, saya ingin memesan.')" href="https://wa.me/" target="_blank" rel="noopener"><svg class="icon icon-wa" aria-hidden="true"><use href="#i-whatsapp"></use></svg>Chat</a></div>
+    <a class="store-b" href="about.html#store"><span class="sign">Mampir ke<br>store kami!</span><span class="right"><img src="assets/img/scenes/store.webp" alt="Rak botol di toko" width="1200" height="900" loading="lazy"><span x-text="TWR.C.alamat">[ALAMAT]</span></span></a>
   </section>
 
-  <!-- 9. Explore by Region -->
-  <section class="section on-cream">
-    <div class="wrap">
-      <div class="section-head"><h2>Explore by Region</h2><p class="hidden md:block max-w-[36ch] text-creammuted">Tempat asal menentukan karakter. Mulai dari peta, bukan dari label.</p></div>
-      <ul class="region-grid">
-        <template x-for="r in TWR_REGIONS" :key="r.slug"><li><a class="region-card" :href="'shop.html?country=' + r.name">
-          <img :src="'assets/img/regions/' + r.slug + '.svg'" width="400" height="400" :alt="'Peta ' + r.name" loading="lazy">
-          <span><span class="h3 display block" x-text="r.name"></span><span class="block text-[14px] text-creammuted num" x-text="TWR.P.filter(p => p.country === r.name).length + ' produk'"></span></span></a></li></template>
-      </ul>
-    </div>
+  <section class="section wrap">
+    <div class="section-head"><h2>Harga Turun 💸</h2><a class="pill" href="shop.html?promo=1">Lihat Semua</a></div>
+    <script>TWR.put(`<div class="grid-products cols-6">${TWR.sale.concat(TWR.P.filter((p) => p.salePrice && p.category === 'koleksi')).slice(0, 12).map(TWR.card).join('')}</div>`)</script>
   </section>
-
-  <!-- 10. Panduan -->
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head"><h2>Panduan</h2><a href="panduan.html" class="link-more">Semua artikel <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a></div>
-      <div class="guide-grid">
-        <template x-for="g in TWR_GUIDES" :key="g.id"><a class="guide-card" :href="'panduan.html?id=' + g.id">
-          <span class="zoom"><img :src="g.image" width="1200" height="900" :alt="g.alt" loading="lazy"></span>
-          <span class="block"><span class="h3 display block" x-text="g.title"></span><span class="block muted mt-2 text-[15px]" x-text="g.excerpt"></span></span></a></template>
-      </div>
-    </div>
-  </section>
-
-  <!-- 11. Trust bar -->
-  <section class="border-t border-line" aria-label="Kenapa belanja di sini">
-    <div class="wrap"><ul class="trust">
-      <li><svg class="icon" aria-hidden="true"><use href="#i-shield-check"></use></svg><span><b>100% Original</b></span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-truck"></use></svg><span><b>Pengiriman Cepat & Aman</b></span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-package"></use></svg><span><b>Kemasan Discreet</b></span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-message-circle"></use></svg><span><b>Order WA 24/7</b></span></li>
-    </ul></div>
-  </section>
-<!-- seo:start (dibuat oleh tools/seo.mjs, jangan diedit manual) -->
-<noscript><div class="wrap prose py-10"><h2>Kategori</h2><ul><li><a href="shop.html?cat=whisky">Whisky</a>: Dari single malt Speyside sampai bourbon Kentucky. Dipilih satu per satu, dengan catatan rasa yang jujur supaya kamu tahu apa yang dibeli.</li><li><a href="shop.html?cat=wine">Wine</a>: Merah dan putih dari Australia dan Selandia Baru, untuk makan malam atau hadiah.</li><li><a href="shop.html?cat=sparkling">Champagne &amp; Sparkling</a>: Gelembung halus dari Champagne, Prancis, untuk momen yang layak dirayakan.</li><li><a href="shop.html?cat=spirits">Spirits</a>: Gin, rum, vodka, tequila, dan cognac. Enak diminum neat, lebih enak lagi jadi cocktail di rumah.</li><li><a href="shop.html?cat=sake-soju">Sake &amp; Soju</a>: Junmai daiginjo yang lembut dan soju klasik dari Korea.</li><li><a href="shop.html?cat=beer">Beer</a>: Lager kering dan white ale beraroma jeruk, sebaiknya diminum dingin.</li><li><a href="shop.html?cat=mixers">Mixers</a>: Tonic, ginger ale, dan soda. Setengah dari rasa highball datang dari sini.</li><li><a href="shop.html?cat=glassware">Glassware &amp; Aksesoris</a>: Gelas yang tepat mengangkat aroma. Mulai dari Glencairn untuk mencicipi sampai rocks glass untuk santai.</li><li><a href="shop.html?cat=koleksi">Gift Set &amp; Bundling</a>: Pasangan botol, gelas, dan mixer yang sudah kami rangkai. Siap dijadikan hadiah.</li></ul><h2>Panduan</h2><ul><li><a href="panduan.html?id=single-malt-vs-blended">Beda Single Malt &amp; Blended</a>: Bukan soal mana yang lebih bagus. Keduanya dibuat dengan tujuan yang berbeda.</li><li><a href="panduan.html?id=cara-menikmati-whisky">Cara Menikmati Whisky dengan Benar</a>: Neat, setetes air, atau pakai es. Mulai dari hidung, bukan dari lidah.</li><li><a href="panduan.html?id=whisky-untuk-hadiah">Rekomendasi Whisky untuk Hadiah</a>: Pilih berdasarkan orangnya, bukan berdasarkan harga di labelnya.</li></ul><p>Prototype. Harga dan stok ilustrasi. Hanya untuk usia 21 tahun ke atas.</p></div></noscript>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"The Whisky Reserve","url":"https://demo.ricksitestudio.com/","inLanguage":"id","description":"Prototype toko online whisky dan spirits. Harga, stok, dan rating adalah ilustrasi."}</script>
-<!-- seo:end -->
 </main>
-<script>TWR.bottom('home')</script>
+<script>
+document.addEventListener('alpine:init', () => Alpine.data('hero', () => ({
+  i: 0, timer: null,
+  init() { this.play(); },
+  play() { this.stop(); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) this.timer = setInterval(() => { if (!document.hidden) this.to((this.i + 1) % 3); }, 5500); },
+  stop() { clearInterval(this.timer); },
+  to(n) { const t = this.$refs.track; t.scrollTo({ left: n * t.clientWidth, behavior: 'smooth' }); },
+})));
+TWR.bottom('home');
+</script>
 </body>
 </html>

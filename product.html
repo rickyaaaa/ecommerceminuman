@@ -12,86 +12,72 @@
   <meta property="og:description" content="Catatan rasa, detail cask, dan harga. Pesan langsung atau lewat WhatsApp.">
   <meta property="og:image" content="https://demo.ricksitestudio.com/assets/img/scenes/hero.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#0E0C0A">
+  <meta name="robots" content="noindex"><!-- demo: hapus saat situs final tayang -->
+  <meta name="theme-color" content="#A00F12">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cormorant-garamond-latin.woff2" crossorigin>
-  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/theme.css?v=7f7ad5e9">
-  <link rel="stylesheet" href="assets/css/utilities.css?v=cd9a5777">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/jost-latin.woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/theme.css?v=eecf236e">
+  <link rel="stylesheet" href="assets/css/utilities.css?v=40cff6fa">
   <script>try { if (localStorage.getItem('twr_age_ok') === 'true') document.documentElement.classList.add('age-ok') } catch (e) {}</script>
   <script src="assets/data/config.js?v=36ee5356"></script>
-  <script src="assets/js/tailwind.config.js?v=d7141577"></script>
+  <script src="assets/js/tailwind.config.js?v=ae269036"></script>
   <script src="assets/data/products.js?v=65be4b81"></script>
   <script src="assets/data/guides.js?v=9368c2ed"></script>
-  <script src="assets/js/icons.js?v=38994f80"></script>
-  <script src="assets/js/app.js?v=4d06690e"></script>
-  <script src="assets/js/components.js?v=15999c44"></script>
+  <script src="assets/js/icons.js?v=7b3dee6d"></script>
+  <script src="assets/js/app.js?v=009d6709"></script>
+  <script src="assets/js/components.js?v=53c2a723"></script>
   <script defer blocking="render" src="assets/vendor/alpine-focus-3.14.9.min.js"></script>
   <script defer blocking="render" src="assets/vendor/alpine-3.14.9.min.js"></script>
-  <script>TWR.meta(TWR.get(TWR.param('id')), 'product.html')</script>
 </head>
-<body x-data class="has-buybar">
+<body x-data>
 <script>TWR.top((TWR.get(TWR.param('id')) || {}).category || 'shop')</script>
 <main id="main" x-data="product">
-  <template x-if="!p"><div class="wrap py-24 text-center grid justify-items-center gap-3"><h1>Produk tidak ditemukan</h1><p class="muted max-w-[44ch]">Tautannya mungkin sudah berubah. Cari botolnya lewat katalog.</p><a href="shop.html" class="btn btn-primary mt-4">Buka katalog</a></div></template>
+  <template x-if="!p"><div class="wrap py-24 text-center grid justify-items-center gap-3"><h1>Produk tidak ditemukan</h1><p class="max-w-[44ch]">Tautannya mungkin sudah berubah. Cari botolnya lewat katalog.</p><a href="shop.html" class="btn btn-primary mt-3">Lihat Semua Produk</a></div></template>
 
   <template x-if="p"><div>
-    <div class="wrap pt-6 lg:pt-8"><nav aria-label="Breadcrumb" class="crumbs"><ol><li><a href="index.html">Home</a></li><li><a :href="'shop.html?cat=' + cat.id" x-text="cat.name"></a></li><li aria-current="page" x-text="p.name"></li></ol></nav></div>
+    <div class="wrap pt-9 hidden lg:block"><nav aria-label="Breadcrumb" class="crumbs"><ol><li><a href="index.html">Home</a></li><li><a :href="'shop.html?cat=' + cat.id" x-text="cat.name"></a></li><li aria-current="page" x-text="p.name"></li></ol></nav></div>
 
-    <div class="wrap pt-5 lg:pt-8 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-8 lg:gap-16 items-start">
-      <!-- Galeri -->
-      <div class="gallery lg:sticky lg:top-[100px]">
-        <div class="gallery-main"><div class="badges"><template x-for="b in TWR.badges(p)" :key="b.key"><span class="badge" :class="'badge-' + b.key" x-text="b.label"></span></template></div>
-          <template x-for="(v, i) in views" :key="i"><img :src="v.src" :alt="v.alt" :class="[v.cls, view === i ? 'is-on' : '']" :aria-hidden="view !== i" width="600" height="800"></template></div>
-        <div class="gallery-thumbs" role="group" aria-label="Pilih gambar"><template x-for="(v, i) in views" :key="i"><button type="button" :aria-label="v.label" :aria-pressed="view === i" @click="view = i"><img :src="v.src" alt="" :class="v.cls" loading="lazy"></button></template></div>
+    <div class="wrap pt-6 lg:pt-10 grid lg:grid-cols-[minmax(0,635fr)_minmax(0,665fr)] gap-7 lg:gap-[90px] items-start lg:pl-[66px]">
+      <div class="gallery">
+        <div class="gallery-main" :class="zoom && 'is-zoom'" @click="zoom = !zoom" @mousemove="zoom && aim($event)" @mouseleave="zoom = false" @keydown.escape="zoom = false">
+          <div class="badges"><template x-if="p.badges.includes('low-stock')"><span class="badge">Stok Terbatas</span></template><template x-if="p.badges.includes('new')"><span class="badge badge-new">Baru</span></template></div>
+          <template x-for="(v, i) in views" :key="i"><img :src="v.src" :alt="v.alt" :class="[v.cls, view === i ? 'is-on' : '']" :style="`transform-origin:${ox}% ${oy}%`" :aria-hidden="view !== i" width="730" height="730"></template><span class="age21" aria-hidden="true" x-show="TWR.alcohol(p)">21+</span></div>
+        <p class="zoom-hint"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-search"></use></svg><span class="lg:hidden">Ketuk gambar untuk memperbesar</span><span class="hidden lg:inline">Klik gambar untuk memperbesar</span></p>
+        <div class="gallery-thumbs" role="group" aria-label="Pilih gambar"><template x-for="(v, i) in views" :key="i"><button type="button" :aria-label="v.label" :aria-pressed="view === i" @click="view = i; zoom = false"><img :src="v.src" alt="" width="72" height="72"></button></template></div>
       </div>
 
-      <!-- Info -->
       <div>
-        <a class="eyebrow hover:text-amberh transition-colors inline-flex items-center min-h-[32px]" :href="'shop.html?brand=' + encodeURIComponent(p.brand)" x-text="p.brand + ' · ' + p.region"></a>
-        <h1 class="mt-1 pdp-title" x-text="p.name"></h1>
-        <p class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-4 text-sm"><span class="flex gap-0.5" role="img" aria-label="Rating contoh 5 dari 5"><template x-for="n in 5" :key="n"><svg class="icon icon-sm star" aria-hidden="true"><use href="#i-star"></use></svg></template></span><span class="muted">[PLACEHOLDER: rating & jumlah ulasan]</span></p>
-        <p class="price mt-6 flex flex-wrap items-baseline gap-x-3"><span class="text-amber font-semibold text-[28px]" x-text="TWR.rp(TWR.finalPrice(size))"></span><template x-if="size.salePrice"><span class="flex items-baseline gap-3"><s class="muted" x-text="TWR.rp(size.price)"></s><span class="text-sm" x-text="'Hemat ' + TWR.rp(size.price - size.salePrice)"></span></span></template></p>
-        <p class="mt-5 max-w-[60ch]" x-text="p.description"></p>
-
-        <div class="mt-7" x-show="sizes.length"><p class="field-label">Ukuran</p><div class="flex flex-wrap gap-2" role="group" aria-label="Pilih ukuran"><template x-for="s in sizes" :key="s.volume"><button type="button" class="chip num min-w-[84px]" :aria-pressed="vol === s.volume" @click="vol = s.volume" x-text="s.volume"></button></template></div></div>
-
-        <div class="mt-6" x-ref="buy"><p class="field-label">Jumlah</p>
-          <div class="grid grid-cols-[auto_1fr] gap-3"><div class="stepper"><button type="button" aria-label="Kurangi jumlah" :disabled="qty <= 1" @click="qty--"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-minus"></use></svg></button><output class="num" x-text="qty"></output><button type="button" aria-label="Tambah jumlah" :disabled="qty >= 99" @click="qty++"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"></use></svg></button></div>
-            <button type="button" class="btn btn-primary" @click="$store.cart.add(p.id, qty, vol)">Tambah ke Keranjang</button></div>
-          <div class="grid grid-cols-[1fr_auto] gap-3 mt-3"><a class="btn btn-outline" :href="waHref" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-message-circle"></use></svg>Beli via WhatsApp</a>
-            <button type="button" class="chip wish w-12 !p-0" :aria-pressed="$store.wish.has(p.id)" @click="$store.wish.toggle(p.id)" aria-label="Simpan ke wishlist"><svg class="icon icon-heart" aria-hidden="true"><use href="#i-heart"></use></svg></button></div></div>
-
-        <ul class="mt-8 border-y border-line py-5 grid gap-4 text-[15px]">
-          <li class="flex gap-3"><span class="text-amber"><svg class="icon" aria-hidden="true"><use href="#i-truck"></use></svg></span>Instant, same day, atau reguler ke seluruh area jangkauan kurir</li>
-          <li class="flex gap-3"><span class="text-amber"><svg class="icon" aria-hidden="true"><use href="#i-shield-check"></use></svg></span>100% original</li>
-          <li class="flex gap-3"><span class="text-amber"><svg class="icon" aria-hidden="true"><use href="#i-package"></use></svg></span>Kemasan discreet, tanpa tulisan isi paket</li>
-        </ul>
+        <h1 x-text="p.name + ' ' + vol"></h1>
+        <div class="mt-3" x-html="TWR.facts(p)"></div>
+        <p class="price mt-6"><template x-if="size.salePrice"><span class="flex items-center gap-3 mb-1"><s class="price-old" x-text="TWR.rp(size.price)"></s><span class="bg-save text-white text-sm font-bold px-2 rounded-sm uppercase" x-text="`Hemat ${TWR.percent(size)}%`"></span></span></template><span class="font-semibold text-[25px]" :class="size.salePrice && 'text-save'" x-text="TWR.rp(TWR.finalPrice(size))"></span></p>
+        <div class="mt-5" x-show="sizes.length"><p class="field-label">Ukuran</p><div class="flex flex-wrap gap-2" role="group" aria-label="Pilih ukuran"><template x-for="s in sizes" :key="s.volume"><button type="button" class="chip num min-w-[84px]" :aria-pressed="vol === s.volume" @click="vol = s.volume" x-text="s.volume"></button></template></div></div>
+        <div class="stepper mt-5"><button type="button" aria-label="Kurangi jumlah" :disabled="qty <= 1" @click="qty--"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-minus"></use></svg></button><output class="num" x-text="qty" aria-label="Jumlah"></output><button type="button" aria-label="Tambah jumlah" :disabled="qty >= 99" @click="qty++"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"></use></svg></button></div>
+        <div class="grid sm:grid-cols-2 gap-4 mt-5 max-w-[610px]"><button type="button" class="btn btn-primary" @click="$store.cart.add(p.id, qty, vol)">Tambah ke Keranjang</button><button type="button" class="btn btn-soft" @click="$store.cart.add(p.id, qty, vol, true); location.href = 'checkout.html'">Beli Sekarang</button></div>
+        <div class="flex flex-wrap gap-x-7 mt-3"><button type="button" class="inline-flex items-center gap-3 min-h-[44px] hover:text-brand" @click="share()"><span class="text-save"><svg class="icon" aria-hidden="true"><use href="#i-share"></use></svg></span>Bagikan</button>
+          <button type="button" class="inline-flex items-center gap-3 min-h-[44px] hover:text-brand" :aria-pressed="$store.wish.has(p.id)" @click="$store.wish.toggle(p.id)"><span class="text-brand"><svg class="icon" :class="$store.wish.has(p.id) && '!fill-current'" aria-hidden="true"><use href="#i-heart"></use></svg></span><span x-text="$store.wish.has(p.id) ? 'Tersimpan' : 'Simpan'">Simpan</span></button>
+          <a class="inline-flex items-center gap-3 min-h-[44px] hover:text-brand" :href="waHref" target="_blank" rel="noopener"><span class="text-save"><svg class="icon icon-wa" aria-hidden="true"><use href="#i-whatsapp"></use></svg></span>Pesan via WhatsApp</a></div>
       </div>
     </div>
 
-    <!-- Tabs (desktop) / accordion (mobile) -->
-    <section class="wrap mt-10 lg:mt-20" aria-label="Informasi produk">
-      <div class="hidden md:flex gap-8 border-b border-line" role="tablist"><template x-for="t in tabs" :key="t.id"><button type="button" role="tab" class="tab" :id="'tab-' + t.id" :aria-selected="tab === t.id" :aria-controls="'panel-' + t.id" :tabindex="tab === t.id ? 0 : -1" @click="tab = t.id" @keydown.right.prevent="move(1)" @keydown.left.prevent="move(-1)" x-text="t.label"></button></template></div>
-      <div class="pdp-panels">
-        <template x-for="t in tabs" :key="t.id"><div class="border-b border-line md:border-0">
-          <button type="button" class="acc-btn md:hidden" :aria-expanded="tab === t.id" :aria-controls="'panel-' + t.id" @click="tab = tab === t.id ? null : t.id"><span x-text="t.label"></span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button>
-          <div class="fold" :id="'panel-' + t.id" :class="tab === t.id && 'is-open'"><div><div class="pb-6 md:py-9" x-html="panel(t.id)"></div></div></div></div></template>
-      </div>
-    </section>
+    <section class="wrap mt-8 lg:mt-12 lg:pl-[66px]" aria-label="Informasi produk"><div class="pdp-acc max-w-[640px]">
+      <template x-for="t in tabs" :key="t.id"><div>
+        <h2><button type="button" class="acc-btn" :aria-expanded="open.includes(t.id)" :aria-controls="'panel-' + t.id" @click="open = open.includes(t.id) ? open.filter(x => x !== t.id) : [...open, t.id]"><span x-text="t.label"></span><svg class="icon m" aria-hidden="true"><use href="#i-minus"></use></svg><svg class="icon p" aria-hidden="true"><use href="#i-plus"></use></svg></button></h2>
+        <div class="fold" :id="'panel-' + t.id" :class="open.includes(t.id) && 'is-open'"><div><div class="pb-5 leading-[1.85]" x-html="panel(t.id)"></div></div></div></div></template>
+    </div></section>
 
-    <section class="section" x-show="pairs.length"><div class="wrap"><div class="section-head"><h2>Cocok dipadukan dengan</h2></div><div class="grid-products"><template x-for="x in pairs" :key="x.id"><div x-html="TWR.card(x)"></div></template></div></div></section>
+    <section class="wrap mt-6" aria-labelledby="ulasan"><h2 id="ulasan" class="h3">Ulasan Pelanggan</h2>
+      <p class="flex flex-wrap items-center gap-3 mt-2"><span class="flex gap-0.5" aria-hidden="true"><template x-for="n in 5" :key="n"><svg class="icon icon-sm star" aria-hidden="true"><use href="#i-star"></use></svg></template></span>[PLACEHOLDER: rating & jumlah ulasan]</p>
+      <div class="max-w-[290px] mt-3 grid gap-1" aria-hidden="true"><template x-for="n in [5, 4, 3, 2, 1]" :key="n"><p class="rev-row"><span class="num" x-text="n + ' ★'"></span><i></i><span class="num">0</span></p></template></div>
+      <button type="button" class="btn btn-outline mt-5" @click="$store.ui.notify('Form ulasan aktif setelah situs tayang')">Tulis Ulasan</button></section>
 
-    <section class="section bg-surface border-t border-line" x-data="rail"><div class="wrap"><div class="section-head"><h2>Kamu mungkin suka</h2><div class="flex gap-2">
-        <button type="button" class="chip rail-btn" aria-label="Geser ke kiri" :disabled="atStart" @click="go(-1)"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg></button><button type="button" class="chip rail-btn" aria-label="Geser ke kanan" :disabled="atEnd" @click="go(1)"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button></div></div>
-      <div class="rail rail-products bleed" x-ref="rail" @scroll.passive.throttle.100ms="update()"><template x-for="x in similar" :key="x.id"><div x-html="TWR.card(x)"></div></template></div></div></section>
+    <section class="section wrap mt-5"><div class="section-head"><h2>Kamu Mungkin Suka...</h2></div><div x-html="TWR.rail(similar)"></div></section>
+    <section class="section wrap" x-show="pairs.length"><div class="section-head"><h2>Cocok Dipadukan Dengan</h2></div><div x-html="TWR.rail(pairs)"></div></section>
 
-    <!-- Bar beli (mobile) -->
-    <div class="buybar lg:hidden"><p class="min-w-0"><span class="block text-[13px] muted truncate" x-text="vol + ' · ' + qty + ' item'"></span><span class="price block font-semibold text-amber text-[18px]" x-text="TWR.rp(TWR.finalPrice(size) * qty)"></span></p><button type="button" class="btn btn-primary" @click="$store.cart.add(p.id, qty, vol)">Tambah</button></div>
+    <section class="section wrap"><div class="section-head"><h2>Artikel Terkait</h2><a class="pill" href="panduan.html">Lihat Semua</a></div>
+      <div class="art-grid"><template x-for="g in TWR_GUIDES.slice(0, 3)" :key="g.id"><a class="art-card" :href="'panduan.html?id=' + g.id"><img :src="g.image" alt="" width="1200" height="900" loading="lazy"><span class="block p-5"><span class="h3 display" x-text="g.title"></span><span class="block mt-2" x-text="g.excerpt"></span></span></a></template></div></section>
+
+    <section class="section wrap" x-show="recent.length"><div class="section-head"><h2>Terakhir Dilihat</h2></div><div x-html="TWR.rail(recent)"></div></section>
   </div></template>
-<!-- seo:start (dibuat oleh tools/seo.mjs, jangan diedit manual) -->
-<noscript><div class="wrap prose py-10"><p>Halaman ini membutuhkan JavaScript. Keterangan semua produk juga tersedia di <a href="shop.html">katalog</a>.</p></div></noscript>
-<!-- seo:end -->
 </main>
 <script>
 document.addEventListener('alpine:init', () => Alpine.data('product', () => {
@@ -114,26 +100,31 @@ document.addEventListener('alpine:init', () => Alpine.data('product', () => {
   return {
     p,
     cat: p && TWR.category(p.category),
-    vol: p && p.volume, qty: 1, view: 0, tab: 'deskripsi',
+    vol: p && p.volume, qty: 1, view: 0, zoom: false, ox: 50, oy: 50, open: ['deskripsi'],
+    recent: p ? Alpine.store('recent').except(p.id) : [],
     sizes: (p && p.sizes) || [],
     views: p ? [
       { src: p.image, alt: p.name, label: 'Tampilan botol', cls: '' },
-      { src: p.image, alt: 'Detail label ' + p.name, label: 'Detail label', cls: 'is-close' },
-      { src: scene[0], alt: scene[1], label: 'Suasana', cls: '' },
+      { src: scene[0], alt: scene[1], label: 'Suasana', cls: 'is-photo' },
     ] : [],
     pairs: p ? TWR.pick(PAIR[p.category] || []).filter((x) => x.id !== p.id) : [],
-    similar: p ? [...others].sort((a, b) => score(b) - score(a)).slice(0, 8) : [],
-    tabs: [{ id: 'deskripsi', label: 'Deskripsi' }, ...(p && p.tasting ? [{ id: 'tasting', label: 'Tasting Notes' }] : []), { id: 'detail', label: 'Detail' }, { id: 'pengiriman', label: 'Pengiriman' }],
+    similar: p ? [...others].sort((a, b) => score(b) - score(a)).slice(0, 12) : [],
+    tabs: [{ id: 'deskripsi', label: 'Deskripsi' }, ...(p && p.tasting ? [{ id: 'tasting', label: 'Catatan Rasa' }] : []), { id: 'pengiriman', label: 'Pengiriman' }, { id: 'syarat', label: 'Syarat & Ketentuan' }],
     get size() { return TWR.sizeOf(p, this.vol); },
     get waHref() { return TWR.wa(`Halo The Whisky Reserve, saya ingin memesan ${p.name} (${this.vol}) sebanyak ${this.qty}. Apakah stoknya ada?`); },
-    init() { if (p) { document.title = p.name + ' | The Whisky Reserve'; Alpine.store('ui').waHref = TWR.wa(`Halo The Whisky Reserve, saya ingin bertanya soal ${p.name}.`); } else document.body.classList.remove('has-buybar'); },
-    move(d) { const i = this.tabs.findIndex((t) => t.id === this.tab); this.tab = this.tabs[(i + d + this.tabs.length) % this.tabs.length].id; document.getElementById('tab-' + this.tab).focus(); },
+    init() { if (p) { document.title = p.name + ' | The Whisky Reserve'; Alpine.store('ui').waHref = TWR.wa(`Halo The Whisky Reserve, saya ingin bertanya soal ${p.name}.`); Alpine.store('recent').see(p.id); } },
+    aim(e) { const r = e.currentTarget.getBoundingClientRect(); this.ox = (e.clientX - r.left) / r.width * 100; this.oy = (e.clientY - r.top) / r.height * 100; },
+    async share() {
+      const data = { title: p.name, url: location.href };
+      if (navigator.share) { try { await navigator.share(data); } catch (e) { /* dibatalkan */ } return; }
+      try { await navigator.clipboard.writeText(data.url); Alpine.store('ui').notify('Tautan disalin'); } catch (e) { Alpine.store('ui').notify(data.url); }
+    },
     panel(id) {
       const e = TWR.esc;
-      if (id === 'deskripsi') return `<div class="prose max-w-[68ch]"><p>${SERVE[p.category]}</p>${p.contents ? `<p>Isi paket:</p><ul>${p.contents.map((c) => `<li>${e(c)}</li>`).join('')}</ul>` : ''}<p class="muted">Cerita produk lebih lengkap: [COPY DARI KLIEN]</p></div>`;
-      if (id === 'tasting') return `<dl class="tasting">${[['Aroma', 'nose'], ['Rasa', 'palate'], ['Finish', 'finish']].map(([l, k]) => `<div><dt>${l}</dt><dd>${e(p.tasting[k])}</dd></div>`).join('')}</dl>`;
-      if (id === 'detail') return `<dl class="specs">${[['Negara', p.country], ['Region', p.region], ['Umur', p.age ? p.age + ' tahun' : p.category === 'whisky' ? 'NAS (tanpa keterangan umur)' : null], ['ABV', p.abv ? String(p.abv).replace('.', ',') + '%' : null], ['Cask', p.cask], ['Volume', this.sizes.length ? this.sizes.map((s) => s.volume).join(', ') : p.volume]].filter((r) => r[1]).map(([l, v]) => `<div><dt>${l}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>`;
-      return `<dl class="specs">${TWR.C.shipping.map((s) => `<div><dt>${e(s.name)} (${e(s.courier)})</dt><dd>${e(s.eta)}, mulai ${TWR.rp(s.price)}</dd></div>`).join('')}</dl><p class="muted text-sm mt-5 max-w-[68ch]">Paket hanya diserahkan ke penerima berusia 21 tahun ke atas. Kurir dapat meminta kartu identitas.</p>`;
+      if (id === 'deskripsi') return `<div class="prose"><p>${e(p.description)}</p><p>${SERVE[p.category]}</p>${p.contents ? `<p>Isi paket:</p><ul>${p.contents.map((c) => `<li>${e(c)}</li>`).join('')}</ul>` : ''}<p class="muted">Cerita produk lebih lengkap: [COPY DARI KLIEN]</p></div>`;
+      if (id === 'tasting') return `<dl class="specs">${[['Aroma', 'nose'], ['Rasa', 'palate'], ['Finish', 'finish']].map(([l, k]) => `<div><dt>${l}</dt><dd>${e(p.tasting[k])}</dd></div>`).join('')}</dl>`;
+      if (id === 'syarat') return '<p>Produk ini hanya untuk pembeli berusia 21 tahun ke atas. Kemasan dan tahun produksi bisa berbeda dari gambar. Aturan lengkap ada di <a class="link" href="bantuan.html#syarat">Syarat & Ketentuan</a>.</p>';
+      return `<dl class="specs">${TWR.C.shipping.map((s) => `<div><dt>${e(s.name)} (${e(s.courier)})</dt><dd>${e(s.eta)}, mulai ${TWR.rp(s.price)}</dd></div>`).join('')}</dl><p class="muted text-sm mt-4">Paket hanya diserahkan ke penerima berusia 21 tahun ke atas. Kurir dapat meminta kartu identitas.</p>`;
     },
   };
 }));

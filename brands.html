@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Brands | The Whisky Reserve</title>
   <meta name="description" content="Daftar brand whisky, spirits, wine, dan glassware di The Whisky Reserve, dari A sampai Z.">
-  <link rel="canonical" href="https://demo.ricksitestudio.com/brands.html">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="id_ID">
   <meta property="og:site_name" content="The Whisky Reserve">
@@ -13,20 +12,20 @@
   <meta property="og:description" content="Daftar brand whisky, spirits, wine, dan glassware di The Whisky Reserve, dari A sampai Z.">
   <meta property="og:image" content="https://demo.ricksitestudio.com/assets/img/scenes/hero.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#0E0C0A">
+  <meta name="robots" content="noindex"><!-- demo: hapus saat situs final tayang -->
+  <meta name="theme-color" content="#A00F12">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cormorant-garamond-latin.woff2" crossorigin>
-  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/theme.css?v=7f7ad5e9">
-  <link rel="stylesheet" href="assets/css/utilities.css?v=cd9a5777">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/jost-latin.woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/theme.css?v=eecf236e">
+  <link rel="stylesheet" href="assets/css/utilities.css?v=40cff6fa">
   <script>try { if (localStorage.getItem('twr_age_ok') === 'true') document.documentElement.classList.add('age-ok') } catch (e) {}</script>
   <script src="assets/data/config.js?v=36ee5356"></script>
-  <script src="assets/js/tailwind.config.js?v=d7141577"></script>
+  <script src="assets/js/tailwind.config.js?v=ae269036"></script>
   <script src="assets/data/products.js?v=65be4b81"></script>
   <script src="assets/data/guides.js?v=9368c2ed"></script>
-  <script src="assets/js/icons.js?v=38994f80"></script>
-  <script src="assets/js/app.js?v=4d06690e"></script>
-  <script src="assets/js/components.js?v=15999c44"></script>
+  <script src="assets/js/icons.js?v=7b3dee6d"></script>
+  <script src="assets/js/app.js?v=009d6709"></script>
+  <script src="assets/js/components.js?v=53c2a723"></script>
   <script defer blocking="render" src="assets/vendor/alpine-focus-3.14.9.min.js"></script>
   <script defer blocking="render" src="assets/vendor/alpine-3.14.9.min.js"></script>
 </head>
@@ -37,20 +36,17 @@
     get list() { const s = this.q.toLowerCase().trim(); return TWR.brands.filter(b => b.name.toLowerCase().includes(s)) },
     get groups() { return this.letters.map(l => ({ l, items: this.list.filter(b => this.key(b.name) === l) })).filter(g => g.items.length) },
     has(l) { return this.groups.some(g => g.l === l) } }">
-  <div class="wrap pt-8 lg:pt-14 grid lg:grid-cols-[1fr_360px] gap-6 items-end">
-    <div><h1>Brands</h1><p class="muted mt-3 max-w-[60ch]">Rumah-rumah distillery dan produsen yang kami bawa. Pilih satu untuk melihat semua botolnya.</p></div>
-    <label class="field"><span>Cari brand</span><input class="input" type="search" x-model="q" placeholder="Misalnya Nikka" autocomplete="off"></label>
+  <div class="wrap pt-7 lg:pt-10 grid lg:grid-cols-[1fr_360px] gap-6 items-end">
+    <div><h1>Brands</h1><p class="mt-2">Pilih brand untuk melihat semua produknya.</p></div>
+    <label class="under-search"><span class="sr-only">Cari brand</span><input type="search" x-model="q" placeholder="Cari brand..." autocomplete="off"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg></label>
   </div>
   <nav class="az" aria-label="Indeks A sampai Z"><div class="wrap"><ul class="rail bleed"><template x-for="l in letters" :key="l"><li><a :href="has(l) ? '#' + l : null" :class="!has(l) && 'is-off'" :aria-disabled="!has(l)" x-text="l"></a></li></template></ul></div></nav>
-  <div class="wrap pb-14 lg:pb-24">
+  <div class="wrap">
     <p x-cloak x-show="!groups.length" class="muted py-20 text-center">Brand itu belum ada di katalog kami. Tanya lewat WhatsApp, siapa tahu bisa kami carikan.</p>
     <template x-for="g in groups" :key="g.l"><section class="brand-group" :id="g.l" :aria-label="'Brand berawalan ' + g.l"><h2 x-text="g.l"></h2>
       <ul><template x-for="b in g.items" :key="b.name"><li><a class="brand-tile" :href="'shop.html?brand=' + encodeURIComponent(b.name)"><span><span class="block" x-text="b.name"></span><span class="brand-count num" x-text="b.count + ' produk'"></span></span></a></li></template></ul></section></template>
     <p class="muted text-sm mt-10">Nama brand ditampilkan sebagai teks di prototype. Logo resmi menyusul setelah izin pemakaian dari distributor: [PLACEHOLDER].</p>
   </div>
-<!-- seo:start (dibuat oleh tools/seo.mjs, jangan diedit manual) -->
-<noscript><div class="wrap prose py-10"><ul><li>Asahi</li><li>Balvenie</li><li>Bulleit</li><li>Chivas Regal</li><li>Cloudy Bay</li><li>Dalmore</li><li>Dassai</li><li>Diplomático</li><li>Fever-Tree</li><li>Glencairn</li><li>Glenfiddich</li><li>Grey Goose</li><li>Hendrick's</li><li>Hennessy</li><li>Hitachino Nest</li><li>Jameson</li><li>Jinro</li><li>Johnnie Walker</li><li>Kavalan</li><li>Lagavulin</li><li>Laphroaig</li><li>Macallan</li><li>Maker's Mark</li><li>Moët &amp; Chandon</li><li>Monkey Shoulder</li><li>Nikka</li><li>Patrón</li><li>Penfolds</li><li>Redbreast</li><li>Rémy Martin</li><li>Riedel</li><li>Royal Salute</li><li>Suntory</li><li>Talisker</li><li>Veuve Clicquot</li><li>Woodford Reserve</li></ul></div></noscript>
-<!-- seo:end -->
 </main>
 <script>TWR.bottom('brands')</script>
 </body>

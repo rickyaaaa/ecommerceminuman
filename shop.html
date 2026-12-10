@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Belanja | The Whisky Reserve</title>
   <meta name="description" content="Katalog whisky, spirits, wine, dan gift set. Saring berdasarkan region, brand, umur, dan harga, lengkap dengan catatan rasa tiap botol.">
-  <link rel="canonical" href="https://demo.ricksitestudio.com/shop.html">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="id_ID">
   <meta property="og:site_name" content="The Whisky Reserve">
@@ -13,128 +12,84 @@
   <meta property="og:description" content="Katalog whisky, spirits, wine, dan gift set. Saring berdasarkan region, brand, umur, dan harga, lengkap dengan catatan rasa tiap botol.">
   <meta property="og:image" content="https://demo.ricksitestudio.com/assets/img/scenes/hero.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#0E0C0A">
+  <meta name="robots" content="noindex"><!-- demo: hapus saat situs final tayang -->
+  <meta name="theme-color" content="#A00F12">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cormorant-garamond-latin.woff2" crossorigin>
-  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/theme.css?v=7f7ad5e9">
-  <link rel="stylesheet" href="assets/css/utilities.css?v=cd9a5777">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/jost-latin.woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/theme.css?v=eecf236e">
+  <link rel="stylesheet" href="assets/css/utilities.css?v=40cff6fa">
   <script>try { if (localStorage.getItem('twr_age_ok') === 'true') document.documentElement.classList.add('age-ok') } catch (e) {}</script>
   <script src="assets/data/config.js?v=36ee5356"></script>
-  <script src="assets/js/tailwind.config.js?v=d7141577"></script>
+  <script src="assets/js/tailwind.config.js?v=ae269036"></script>
   <script src="assets/data/products.js?v=65be4b81"></script>
   <script src="assets/data/guides.js?v=9368c2ed"></script>
-  <script src="assets/js/icons.js?v=38994f80"></script>
-  <script src="assets/js/app.js?v=4d06690e"></script>
-  <script src="assets/js/components.js?v=15999c44"></script>
+  <script src="assets/js/icons.js?v=7b3dee6d"></script>
+  <script src="assets/js/app.js?v=009d6709"></script>
+  <script src="assets/js/components.js?v=53c2a723"></script>
   <script defer blocking="render" src="assets/vendor/alpine-focus-3.14.9.min.js"></script>
   <script defer blocking="render" src="assets/vendor/alpine-3.14.9.min.js"></script>
 </head>
 <body x-data>
 <script>TWR.top(TWR.param('promo') ? 'promo' : TWR.param('cat') || 'shop')</script>
 <main id="main" x-data="shop">
-  <div class="wrap pt-6 lg:pt-10">
-    <nav aria-label="Breadcrumb" class="crumbs"><ol><li><a href="index.html">Home</a></li><li><a href="shop.html">Belanja</a></li><template x-if="title !== 'Semua Produk'"><li aria-current="page" x-text="title"></li></template></ol></nav>
-    <div class="mt-4 lg:mt-6 max-w-[68ch]">
-      <h1 x-text="title">Semua Produk</h1>
-      <p class="muted mt-3" x-text="desc">Seluruh katalog kami dalam satu halaman.</p>
-    </div>
+  <div class="wrap">
+    <div class="shop-banner" :style="`background:${banner.bg}`" style="background:#A3631E"><div class="copy"><b x-text="banner.title"></b><span x-text="desc"></span></div>
+      <div class="imgs" aria-hidden="true"><template x-for="p in banner.items" :key="p.id"><img :src="p.image" alt="" width="730" height="730"></template></div></div>
+    <nav aria-label="Breadcrumb" class="crumbs mt-5 lg:mt-9 hidden lg:block"><ol><li><a href="index.html">Home</a></li><template x-if="title !== 'Semua Produk'"><li><a href="shop.html">Semua Produk</a></li></template><li aria-current="page" x-text="title">Semua Produk</li></ol></nav>
   </div>
 
-  <div class="wrap pt-8 pb-14 lg:pb-24 lg:grid lg:grid-cols-[264px_1fr] lg:gap-12">
-    <!-- Filter: sidebar di desktop, bottom sheet di mobile -->
+  <div class="wrap pt-6 pb-6 lg:grid lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-14">
+    <!-- Filter: kolom kiri di desktop, panel samping di HP -->
     <aside class="filter-panel" :class="$store.ui.panel === 'filter' && 'is-open'" x-trap.noscroll="$store.ui.panel === 'filter'" @keydown.escape.window="$store.ui.panel === 'filter' && $store.ui.close()" aria-label="Filter produk">
-      <div class="drawer-head lg:hidden"><p class="display text-[24px]">Filter</p><button type="button" class="icon-btn" aria-label="Tutup filter" autofocus @click="$store.ui.close()"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button></div>
-      <div class="filter-body">
-        <div class="hidden lg:flex items-center justify-between min-h-[44px]"><p class="display text-[24px]">Filter</p><button type="button" class="text-sm muted hover:text-amberh underline underline-offset-4 min-h-[44px]" x-show="chips.length" x-cloak @click="reset()">Hapus semua</button></div>
-        <label class="check border-b border-line py-2"><input type="checkbox" x-model="f.promo"><span class="box"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span><span class="flex-1">Promo saja</span></label>
-        <template x-for="g in groups" :key="g.key"><section class="border-b border-line" x-show="g.options.length > 1">
-          <button type="button" class="acc-btn" :aria-expanded="isOpen(g.key)" @click="toggleGroup(g.key)"><span><span x-text="g.label"></span><span class="text-amber num" x-show="f[g.key].length" x-text="' (' + f[g.key].length + ')'"></span></span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button>
-          <div class="fold" :class="isOpen(g.key) && 'is-open'"><div><div class="pb-3" :class="g.options.length > 8 && 'max-h-[300px] overflow-y-auto pl-1 -ml-1'">
-            <template x-for="o in g.options" :key="o.value"><label class="check" :class="!o.count && !f[g.key].includes(o.value) && 'opacity-50'"><input type="checkbox" :value="o.value" x-model="f[g.key]"><span class="box"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span><span class="flex-1" x-text="o.label"></span><span class="muted text-[13px] num" x-text="o.count"></span></label></template>
+      <div class="drawer-head lg:hidden"><button type="button" class="icon-btn" aria-label="Tutup filter" autofocus @click="$store.ui.close()"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-x"></use></svg></button><p class="h3 display flex-1">Filter</p><button type="button" class="link min-h-[44px] px-3 font-semibold" x-show="chips.length" @click="reset()">Hapus</button></div>
+      <div class="filter-body lg:pl-6">
+        <template x-for="g in groups" :key="g.key"><section x-show="g.options.length > 1">
+          <button type="button" class="acc-btn" :aria-expanded="isOpen(g.key)" @click="toggleGroup(g.key)"><span><span x-text="g.label"></span><span class="text-brand num" x-show="f[g.key].length" x-text="' (' + f[g.key].length + ')'"></span></span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button>
+          <div class="fold" :class="isOpen(g.key) && 'is-open'"><div><div class="pb-3" :class="g.options.length > 8 && 'max-h-[300px] overflow-y-auto pl-1 -ml-1 pr-2'">
+            <template x-for="o in g.options" :key="o.value"><label class="check" :class="!o.count && !f[g.key].includes(o.value) && 'opacity-50'"><input type="checkbox" :value="o.value" x-model="f[g.key]"><span class="box"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span><span class="flex-1" x-text="o.label"></span><span class="muted text-sm num" x-text="o.count"></span></label></template>
           </div></div></div>
         </section></template>
-        <section class="py-4" aria-labelledby="harga-label">
-          <p id="harga-label" class="font-medium">Rentang harga</p>
-          <div class="range-wrap mt-2"><div class="range-track"></div><div class="range-fill" :style="`left:${f.min / MAX * 100}%;right:${100 - f.max / MAX * 100}%`"></div>
+        <section>
+          <button type="button" class="acc-btn" :aria-expanded="isOpen('price')" @click="toggleGroup('price')">Harga<svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button>
+          <div class="fold" :class="isOpen('price') && 'is-open'"><div><div class="px-1 pb-3">
+          <div class="range-wrap"><div class="range-track"></div><div class="range-fill" :style="`left:${f.min / MAX * 100}%;right:${100 - f.max / MAX * 100}%`"></div>
             <input type="range" min="0" :max="MAX" step="50000" x-model.number="f.min" @input="f.min = Math.min(f.min, f.max - 50000)" aria-label="Harga minimum" :aria-valuetext="TWR.rp(f.min)">
             <input type="range" min="0" :max="MAX" step="50000" x-model.number="f.max" @input="f.max = Math.max(f.max, f.min + 50000)" aria-label="Harga maksimum" :aria-valuetext="TWR.rp(f.max)"></div>
-          <div class="flex justify-between text-sm num"><span x-text="TWR.rp(f.min)"></span><span x-text="TWR.rp(f.max)"></span></div>
+          <div class="flex justify-between text-[15px] num"><span x-text="TWR.rp(f.min)"></span><span x-text="TWR.rp(f.max)"></span></div></div></div></div>
         </section>
+        <label class="check mt-1"><input type="checkbox" x-model="f.promo"><span class="box"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span><span class="flex-1 font-semibold">Promo saja</span></label>
       </div>
-      <div class="drawer-foot lg:hidden grid grid-cols-[auto_1fr] gap-3"><button type="button" class="btn btn-outline" @click="reset()">Hapus</button><button type="button" class="btn btn-primary" @click="$store.ui.close()" x-text="`Lihat ${results.length} produk`"></button></div>
+      <div class="drawer-foot lg:hidden"><button type="button" class="btn btn-primary w-full" @click="$store.ui.close()" x-text="`Lihat Hasil (${results.length})`">Lihat Hasil</button></div>
     </aside>
 
-    <div>
-      <h2 class="sr-only">Daftar produk</h2>
-      <div class="toolbar">
-        <p class="text-[15px] num flex-1" aria-live="polite"><span x-text="results.length"></span> produk</p>
-        <button type="button" class="chip lg:hidden" @click="$store.ui.open('filter')"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-sliders-horizontal"></use></svg>Filter<span class="num" x-show="chips.length" x-cloak x-text="`(${chips.length})`"></span></button>
-        <label><span class="sr-only">Urutkan</span><select class="input sort" x-model="sort"><option value="popular">Terpopuler</option><option value="low">Harga terendah</option><option value="high">Harga tertinggi</option><option value="new">Terbaru</option></select></label>
+    <div x-ref="top" class="scroll-mt-[150px]">
+      <div class="lg:pl-3"><h1 x-text="title">Semua Produk</h1>
+        <p class="lg:hidden mt-2 num" aria-hidden="true" x-text="results.length + ' produk'"></p></div>
+      <div class="bar lg:pl-3 mt-2 lg:mt-1">
+        <p class="num hidden lg:block text-[17px]" aria-live="polite" x-text="results.length ? `Menampilkan ${from + 1} - ${to} dari ${results.length} produk` : '0 produk'"></p>
+        <button type="button" class="fbtn lg:hidden" @click="$store.ui.open('filter')"><svg class="icon" aria-hidden="true"><use href="#i-funnel"></use></svg>Filter<span class="num text-brand" x-show="chips.length" x-cloak x-text="`(${chips.length})`"></span></button>
+        <label class="!hidden lg:!inline-flex">Tampilkan:<select x-model.number="per"><option value="24">24 per halaman</option><option value="36">36 per halaman</option><option value="48">48 per halaman</option></select></label>
+        <label><span class="sr-only lg:not-sr-only">Urutkan:</span><select x-model="sort"><option value="popular">Terlaris</option><option value="new">Terbaru</option><option value="low">Harga terendah</option><option value="high">Harga tertinggi</option></select></label>
+        <div class="flex items-center" role="group" aria-label="Tampilan"><button type="button" class="icon-btn view" aria-label="Tampilan kotak" :aria-pressed="!asList" @click="asList = false"><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg></button><button type="button" class="icon-btn view -mr-2.5" aria-label="Tampilan daftar" :aria-pressed="asList" @click="asList = true"><svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg></button></div>
       </div>
-      <ul class="flex flex-wrap gap-2 mt-4" x-show="chips.length" x-cloak aria-label="Filter aktif">
+      <ul class="flex flex-wrap gap-2 mt-2 mb-4" x-show="chips.length" x-cloak aria-label="Filter aktif">
         <template x-for="c in chips" :key="c.key + c.value"><li><button type="button" class="chip" @click="drop(c)" :aria-label="'Hapus filter ' + c.label"><span x-text="c.label"></span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-x"></use></svg></button></li></template>
-        <li><button type="button" class="min-h-[44px] px-2 text-sm muted hover:text-amberh underline underline-offset-4" @click="reset()">Hapus semua</button></li>
+        <li><button type="button" class="link min-h-[44px] px-2 font-semibold" @click="reset()">Hapus semua</button></li>
       </ul>
-
-      <div class="grid-products cols-3 mt-6" x-show="!ready" aria-hidden="true"><div class="skeleton aspect-[3/4]"></div><div class="skeleton aspect-[3/4]"></div><div class="skeleton aspect-[3/4]"></div><div class="skeleton aspect-[3/4]"></div><div class="skeleton aspect-[3/4]"></div><div class="skeleton aspect-[3/4]"></div></div>
-      <div class="grid-products cols-3 mt-6" x-cloak x-show="ready && results.length"><template x-for="p in results.slice(0, limit)" :key="p.id"><div x-html="TWR.card(p)"></div></template></div>
-      <div x-cloak x-show="ready && !results.length" class="py-20 text-center grid justify-items-center gap-3">
-        <p class="h3 display">Tidak ada produk yang cocok</p><p class="muted max-w-[40ch]">Longgarkan rentang harga atau hapus salah satu filter untuk melihat lebih banyak botol.</p><button type="button" class="btn btn-outline mt-3" @click="reset()">Hapus semua filter</button></div>
-      <div class="mt-12 text-center" x-cloak x-show="results.length > limit"><p class="muted text-sm mb-4 num" x-text="`Menampilkan ${limit} dari ${results.length} produk`"></p><button type="button" class="btn btn-outline" @click="limit += 12">Muat lebih banyak</button></div>
+      <h2 class="sr-only">Daftar produk</h2>
+      <div class="grid-products mt-3" :class="asList && 'is-list'" x-show="results.length"><template x-for="p in shown" :key="p.id"><div x-html="TWR.card(p)"></div></template></div>
+      <div x-cloak x-show="!results.length" class="py-20 text-center grid justify-items-center gap-3">
+        <p class="h2 display">Tidak ada produk yang cocok</p><p class="max-w-[40ch]">Longgarkan rentang harga atau hapus salah satu filter.</p><button type="button" class="btn btn-primary mt-2" @click="reset()">Hapus Semua Filter</button></div>
+      <nav class="pager num" aria-label="Halaman" x-cloak x-show="pages > 1"><button type="button" :disabled="page === 1" @click="go(page - 1)"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-left"></use></svg><span class="hidden sm:inline">Sebelumnya</span><span class="sr-only sm:hidden">Halaman sebelumnya</span></button>
+        <template x-for="n in pages" :key="n"><button type="button" :aria-label="'Halaman ' + n" :aria-current="n === page ? 'page' : false" @click="go(n)" x-text="n"></button></template>
+        <button type="button" :disabled="page === pages" @click="go(page + 1)"><span class="hidden sm:inline">Berikutnya</span><span class="sr-only sm:hidden">Halaman berikutnya</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button></nav>
     </div>
   </div>
-<!-- seo:start (dibuat oleh tools/seo.mjs, jangan diedit manual) -->
-<noscript><div class="wrap prose py-10"><h2>Whisky</h2><p>Dari single malt Speyside sampai bourbon Kentucky. Dipilih satu per satu, dengan catatan rasa yang jujur supaya kamu tahu apa yang dibeli.</p><ul><li><a href="product.html?id=macallan-12-sherry-oak">The Macallan 12 Years Sherry Oak</a> (Macallan · Speyside, Scotland · 12 tahun · 40% ABV · 700ml). Single malt Speyside yang sepenuhnya dimatangkan di cask sherry Oloroso. Warnanya pekat alami dan rasanya penuh, jadi patokan banyak orang saat bicara whisky gaya sherry. Aroma: Vanila, jahe, buah kering. Rasa: Madu, kismis, rempah sherry. Finish: Panjang, manis kayu oak.</li>
-<li><a href="product.html?id=macallan-15-double-cask">The Macallan 15 Years Double Cask</a> (Macallan · Speyside, Scotland · 15 tahun · 43% ABV · 700ml). Dua jenis oak yang sama-sama dibumbui sherry bertemu di satu botol. Lebih creamy dan ringan dari seri Sherry Oak, dengan madu yang menonjol. Aroma: Toffee, vanila, apel panggang. Rasa: Madu, kismis, oak manis. Finish: Hangat dengan sedikit jahe.</li>
-<li><a href="product.html?id=glenfiddich-12">Glenfiddich 12 Years Our Original Twelve</a> (Glenfiddich · Speyside, Scotland · 12 tahun · 40% ABV · 700ml). Titik masuk paling ramah ke dunia single malt. Aroma pir segarnya mudah dikenali, cocok diminum neat maupun jadi highball. Aroma: Pir segar, sedikit oak. Rasa: Butterscotch, krim, malt. Finish: Lembut dan bersih.</li>
-<li><a href="product.html?id=glenfiddich-15-solera">Glenfiddich 15 Years Solera</a> (Glenfiddich · Speyside, Scotland · 15 tahun · 40% ABV · 700ml). Dimatangkan dengan sistem solera vat yang tidak pernah dikosongkan, sehingga tiap botol membawa sedikit jejak batch pertamanya. Hangat, bulat, dan konsisten. Aroma: Madu heather, vanila, fudge. Rasa: Marzipan, kayu manis, jahe. Finish: Manis dan panjang.</li>
-<li><a href="product.html?id=glenfiddich-18">Glenfiddich 18 Years Small Batch Reserve</a> (Glenfiddich · Speyside, Scotland · 18 tahun · 40% ABV · 700ml). Diracik dalam batch kecil dengan waktu pernikahan cask yang lebih lama. Buah panggang dan oak tampil seimbang tanpa saling menutupi. Aroma: Apel panggang, kayu manis. Rasa: Buah kering, kulit jeruk, oak. Finish: Hangat, elegan.</li>
-<li><a href="product.html?id=balvenie-12-doublewood">The Balvenie 12 Years DoubleWood</a> (Balvenie · Speyside, Scotland · 12 tahun · 40% ABV · 700ml). Dimatangkan di cask bourbon lalu dipindah ke sherry oak selama beberapa bulan. Madunya jelas, rempahnya halus, dan hampir tidak pernah salah sebagai hadiah. Aroma: Vanila, madu, buah manis. Rasa: Madu, kacang, kayu manis. Finish: Oak lembut yang bertahan lama.</li>
-<li><a href="product.html?id=dalmore-12">The Dalmore 12 Years</a> (Dalmore · Highlands, Scotland · 12 tahun · 40% ABV · 700ml). Highland malt dengan karakter jeruk dan cokelat yang tegas. Pas menemani makanan penutup atau obrolan yang tidak ingin cepat selesai. Aroma: Jeruk, cokelat, rempah. Rasa: Kulit jeruk, vanila, kopi. Finish: Kopi sangrai dan dark chocolate.</li>
-<li><a href="product.html?id=lagavulin-16">Lagavulin 16 Years</a> (Lagavulin · Islay, Scotland · 16 tahun · 43% ABV · 700ml). Islay dalam bentuk paling tenang dan paling dalam. Asapnya tebal, tetapi manis malt di baliknya membuat tegukan berikutnya selalu masuk akal. Aroma: Asap gambut, rumput laut. Rasa: Smoky, malt manis, garam laut. Finish: Sangat panjang, buah ara dan asap.</li>
-<li><a href="product.html?id=laphroaig-10">Laphroaig 10 Years</a> (Laphroaig · Islay, Scotland · 10 tahun · 40% ABV · 700ml). Karakternya kuat dan tidak berusaha menyenangkan semua orang. Kalau kamu suka whisky berasap, botol ini wajib pernah dicoba. Aroma: Asap gambut, antiseptik, laut. Rasa: Smoky, vanila, garam. Finish: Panjang dan kering.</li>
-<li><a href="product.html?id=talisker-10">Talisker 10 Years</a> (Talisker · Isle of Skye, Scotland · 10 tahun · 45,8% ABV · 700ml). Asin, berasap, lalu pedas lada di ujung. Dibuat di Isle of Skye dan terasa seperti cuaca tempat asalnya. Aroma: Angin laut, asap ringan, jeruk. Rasa: Buah kering manis, lada hitam. Finish: Hangat dengan jejak lada.</li>
-<li><a href="product.html?id=johnnie-walker-black-label">Johnnie Walker Black Label 12 Years</a> (Johnnie Walker · Blended Scotch, Scotland · 12 tahun · 40% ABV · 700ml). Blend klasik yang selalu bisa diandalkan. Cukup kompleks untuk neat, cukup kuat untuk tetap terasa di highball. Aroma: Buah gelap, vanila, asap. Rasa: Toffee, rempah, asap halus. Finish: Hangat dan berasap.</li>
-<li><a href="product.html?id=johnnie-walker-blue-label">Johnnie Walker Blue Label</a> (Johnnie Walker · Blended Scotch, Scotland · 40% ABV · 700ml). Racikan dari cask yang jarang ditemui, halus dari awal sampai akhir. Pilihan aman ketika hadiahnya harus terasa penting. Aroma: Madu, bunga, asap tipis. Rasa: Hazelnut, sherry, dark chocolate. Finish: Sangat panjang dan halus.</li>
-<li><a href="product.html?id=chivas-regal-18">Chivas Regal 18 Years Gold Signature</a> (Chivas Regal · Blended Scotch, Scotland · 18 tahun · 40% ABV · 700ml). Blend 18 tahun yang lembut dengan sisi cokelat dan buah kering. Mudah disukai, termasuk oleh yang baru mulai. Aroma: Buah kering, toffee. Rasa: Cokelat beludru, bunga. Finish: Panjang dan hangat.</li>
-<li><a href="product.html?id=monkey-shoulder">Monkey Shoulder Blended Malt</a> (Monkey Shoulder · Speyside, Scotland · 40% ABV · 700ml). Blended malt yang dibuat untuk dicampur. Old fashioned dan whisky sour jadi gampang enak dengan vanila dan madunya. Aroma: Vanila, marmalade jeruk. Rasa: Madu, roti panggang, rempah. Finish: Manis dan ringan.</li>
-<li><a href="product.html?id=royal-salute-21">Royal Salute 21 Years Signature Blend</a> (Royal Salute · Blended Scotch, Scotland · 21 tahun · 40% ABV · 700ml). Seluruh isinya minimal berusia 21 tahun. Mewah tanpa terasa berat, dengan buah matang dan asap yang hanya lewat sebentar. Aroma: Pir, melon, bunga musim gugur. Rasa: Marmalade, pir, rempah. Finish: Kaya dengan sedikit asap.</li>
-<li><a href="product.html?id=hibiki-japanese-harmony">Hibiki Japanese Harmony</a> (Suntory · Blended Japanese, Japan · 43% ABV · 700ml). Racikan malt dan grain dari rumah Suntory. Lembut, wangi, dan rapi, dengan sentuhan kayu mizunara di akhir. Aroma: Mawar, leci, rosemary. Rasa: Madu, kulit jeruk, white chocolate. Finish: Halus dengan jejak mizunara.</li>
-<li><a href="product.html?id=yamazaki-12">The Yamazaki 12 Years</a> (Suntory · Yamazaki, Japan · 12 tahun · 43% ABV · 700ml). Single malt dari distillery malt tertua di Jepang. Buahnya hidup, rempahnya halus, dan karakternya langsung dikenali. Aroma: Persik, nanas, cengkih. Rasa: Kelapa, cranberry, mentega. Finish: Jahe manis dan kayu manis.</li>
-<li><a href="product.html?id=suntory-toki">Suntory Whisky Toki</a> (Suntory · Blended Japanese, Japan · 43% ABV · 700ml). Ringan dan segar, seperti memang dibuat untuk highball. Tambahkan soda dingin dan irisan grapefruit, selesai. Aroma: Basil, apel hijau, madu. Rasa: Grapefruit, anggur hijau, thyme. Finish: Vanila dan sedikit lada putih.</li>
-<li><a href="product.html?id=nikka-from-the-barrel">Nikka From The Barrel</a> (Nikka · Blended Japanese, Japan · 51,4% ABV · 500ml). Botol kecil dengan isi yang padat. Dibotolkan di 51,4% sehingga rasanya tetap utuh walau diberi setetes air atau es besar. Aroma: Bunga, buah segar, oak. Rasa: Karamel, rempah, buah musim dingin. Finish: Hangat, panjang.</li>
-<li><a href="product.html?id=nikka-yoichi">Nikka Yoichi Single Malt</a> (Nikka · Yoichi, Japan · 45% ABV · 700ml). Dari Hokkaido, disuling dengan api batu bara langsung. Berasap dan tegas, dengan jejak laut yang mengingatkan pada Skotlandia. Aroma: Asap lembut, buah. Rasa: Gambut, jeruk, garam laut. Finish: Berasap dan kering.</li>
-<li><a href="product.html?id=makers-mark">Maker's Mark Kentucky Straight Bourbon</a> (Maker's Mark · Kentucky, USA · 45% ABV · 700ml). Bourbon dengan gandum merah sebagai pengganti rye, jadi lebih manis dan tidak menyengat. Nyaman untuk yang baru mengenal bourbon. Aroma: Karamel, vanila, gandum. Rasa: Vanila, buah, karamel. Finish: Halus dan hangat.</li>
-<li><a href="product.html?id=woodford-reserve">Woodford Reserve Distiller's Select</a> (Woodford Reserve · Kentucky, USA · 43,2% ABV · 700ml). Bourbon dengan lapisan rasa yang rapi, dari jeruk sampai kakao. Basis old fashioned yang sulit dikalahkan. Aroma: Buah kering, mint, jeruk. Rasa: Cokelat, rempah, tembakau. Finish: Creamy dan panjang.</li>
-<li><a href="product.html?id=bulleit-bourbon">Bulleit Bourbon Frontier Whiskey</a> (Bulleit · Kentucky, USA · 45% ABV · 700ml). Kandungan rye yang tinggi membuatnya berani dan berempah. Tetap terasa jelas di dalam cocktail. Aroma: Rempah, oak manis. Rasa: Maple, pala, oak. Finish: Kering dengan rasa toffee.</li>
-<li><a href="product.html?id=jameson">Jameson Irish Whiskey</a> (Jameson · Cork, Ireland · 40% ABV · 700ml). Disuling tiga kali sehingga terasa ringan dan halus. Bersahabat, dan cocok dengan ginger ale. Aroma: Bunga ringan, kayu manis. Rasa: Kacang, vanila, sherry. Finish: Sangat halus.</li>
-<li><a href="product.html?id=redbreast-12">Redbreast 12 Years Single Pot Still</a> (Redbreast · Cork, Ireland · 12 tahun · 40% ABV · 700ml). Contoh klasik gaya single pot still khas Irlandia. Teksturnya tebal, penuh buah kering dan kacang panggang. Aroma: Kacang, buah kering, sherry. Rasa: Rempah creamy, buah, oak panggang. Finish: Panjang dengan custard.</li>
-<li><a href="product.html?id=kavalan-classic">Kavalan Classic Single Malt</a> (Kavalan · Yilan, Taiwan · 40% ABV · 700ml). Iklim hangat Taiwan mempercepat pematangan dan menghasilkan buah tropis yang khas. Mangganya bukan sekadar kiasan. Aroma: Mangga, bunga, madu. Rasa: Mangga matang, rempah manis. Finish: Sitrus hangat.</li></ul>
-<h2>Wine</h2><p>Merah dan putih dari Australia dan Selandia Baru, untuk makan malam atau hadiah.</p><ul><li><a href="product.html?id=penfolds-bin-389">Penfolds Bin 389 Cabernet Shiraz</a> (Penfolds · South Australia, Australia · 14,5% ABV · 750ml). Cabernet memberi struktur, Shiraz memberi isi. Buka 30 menit sebelum makan malam dan sajikan dengan daging panggang. Aroma: Blackberry, cedar, rempah. Rasa: Plum, dark chocolate, oak. Finish: Tannin padat dan panjang.</li>
-<li><a href="product.html?id=cloudy-bay-sauvignon-blanc">Cloudy Bay Sauvignon Blanc</a> (Cloudy Bay · Marlborough, New Zealand · 13% ABV · 750ml). Sauvignon Blanc Marlborough yang hidup dan beraroma buah tropis. Sajikan dingin dengan seafood. Aroma: Markisa, jeruk nipis. Rasa: Peach, sitrus, mineral. Finish: Segar dan kering.</li></ul>
-<h2>Champagne &amp; Sparkling</h2><p>Gelembung halus dari Champagne, Prancis, untuk momen yang layak dirayakan.</p><ul><li><a href="product.html?id=moet-imperial">Moët &amp; Chandon Impérial Brut</a> (Moët &amp; Chandon · Champagne, France · 12% ABV · 750ml). Champagne yang pas dibuka saat ada kabar baik. Buahnya cerah dan gelembungnya halus. Aroma: Apel hijau, sitrus, brioche. Rasa: Pir, peach, gelembung halus. Finish: Segar dan bersih.</li>
-<li><a href="product.html?id=veuve-clicquot">Veuve Clicquot Yellow Label Brut</a> (Veuve Clicquot · Champagne, France · 12% ABV · 750ml). Didominasi Pinot Noir, jadi lebih berisi dari kebanyakan brut. Cukup kuat menemani hidangan utama. Aroma: Apel kuning, vanila, brioche. Rasa: Persik, roti panggang, sitrus. Finish: Tegas dan seimbang.</li></ul>
-<h2>Spirits</h2><p>Gin, rum, vodka, tequila, dan cognac. Enak diminum neat, lebih enak lagi jadi cocktail di rumah.</p><ul><li><a href="product.html?id=hennessy-vsop">Hennessy V.S.O.P Cognac</a> (Hennessy · Cognac, France · 40% ABV · 700ml). Cognac yang bulat dan seimbang. Enak neat setelah makan malam, juga kuat menopang cocktail klasik. Aroma: Vanila, cengkih, kayu manis. Rasa: Madu, anggur, oak panggang. Finish: Lembut dan seimbang.</li>
-<li><a href="product.html?id=remy-martin-xo">Rémy Martin XO</a> (Rémy Martin · Cognac, France · 40% ABV · 700ml). Cognac Fine Champagne yang kaya akan buah matang. Sajikan di suhu ruang dan beri waktu beberapa menit di gelas. Aroma: Plum, ara, jeruk manis. Rasa: Hazelnut, kayu manis, buah matang. Finish: Beludru dan panjang.</li>
-<li><a href="product.html?id=hendricks-gin">Hendrick's Gin</a> (Hendrick's · Girvan, Scotland · 41,4% ABV · 700ml). Gin dengan infusi mawar dan mentimun. Tambahkan tonic dan satu iris mentimun, tidak perlu yang lain. Aroma: Mawar, mentimun, juniper. Rasa: Bunga, sitrus, herbal. Finish: Segar dan bersih.</li>
-<li><a href="product.html?id=roku-gin">Roku Japanese Craft Gin</a> (Suntory · Osaka, Japan · 43% ABV · 700ml). Enam botanical Jepang dalam satu gin, dari bunga sakura sampai lada sansho. Yuzunya menonjol saat bertemu tonic. Aroma: Sakura, teh hijau. Rasa: Yuzu, sansho, juniper. Finish: Pedas halus.</li>
-<li><a href="product.html?id=diplomatico-reserva">Diplomático Reserva Exclusiva</a> (Diplomático · Lara, Venezuela · 40% ABV · 700ml). Rum untuk diminum pelan seperti whisky. Manis toffee dan kulit jeruk, cocok dengan dark chocolate. Aroma: Maple, gula merah, kulit jeruk. Rasa: Toffee, licorice, cokelat. Finish: Manis dan panjang.</li>
-<li><a href="product.html?id=grey-goose">Grey Goose Vodka</a> (Grey Goose · Picardie, France · 40% ABV · 700ml). Vodka gandum Prancis dengan tekstur lembut. Pilihan tepat untuk martini yang dingin dan kering. Aroma: Bersih, bunga putih, sitrus. Rasa: Lembut, almond, gandum. Finish: Halus dan bersih.</li>
-<li><a href="product.html?id=patron-silver">Patrón Silver Tequila</a> (Patrón · Jalisco, Mexico · 40% ABV · 700ml). Dibuat dari 100% agave biru Weber. Bersih untuk diminum langsung dan tajam untuk margarita. Aroma: Agave, sitrus segar. Rasa: Agave manis, jeruk. Finish: Lada ringan.</li></ul>
-<h2>Sake &amp; Soju</h2><p>Junmai daiginjo yang lembut dan soju klasik dari Korea.</p><ul><li><a href="product.html?id=dassai-45">Dassai 45 Junmai Daiginjo</a> (Dassai · Yamaguchi, Japan · 16% ABV · 720ml). Berasnya dipoles sampai tersisa 45%, hasilnya wangi dan sangat bersih. Sajikan dingin di gelas wine kecil. Aroma: Melon, bunga putih. Rasa: Pir manis, beras halus. Finish: Bersih dan ringan.</li>
-<li><a href="product.html?id=jinro-chamisul-original">Jinro Chamisul Original Soju</a> (Jinro · Seoul, Korea · 20,1% ABV · 360ml). Soju klasik dengan rasa yang lebih tegas dari versi Fresh. Teman alami untuk barbeku Korea. Aroma: Netral, sedikit manis. Rasa: Bersih dan tegas. Finish: Pendek dan hangat.</li></ul>
-<h2>Beer</h2><p>Lager kering dan white ale beraroma jeruk, sebaiknya diminum dingin.</p><ul><li><a href="product.html?id=asahi-super-dry">Asahi Super Dry</a> (Asahi · Tokyo, Japan · 5% ABV · 330ml). Lager kering khas Jepang dengan akhir yang cepat. Simpan di kulkas, minum sedingin mungkin. Aroma: Gandum ringan. Rasa: Kering dan renyah. Finish: Cepat dan bersih.</li>
-<li><a href="product.html?id=hitachino-white-ale">Hitachino Nest White Ale</a> (Hitachino Nest · Ibaraki, Japan · 5,5% ABV · 330ml). White ale dengan ketumbar, kulit jeruk, dan pala. Ringan, tetapi jauh dari membosankan. Aroma: Kulit jeruk, ketumbar. Rasa: Gandum lembut, jeruk, pala. Finish: Segar dan ringan.</li></ul>
-<h2>Mixers</h2><p>Tonic, ginger ale, dan soda. Setengah dari rasa highball datang dari sini.</p><ul><li><a href="product.html?id=fever-tree-tonic">Fever-Tree Premium Indian Tonic Water</a> (Fever-Tree · London, UK · 200ml). Tonic dengan pahit kina yang halus. Pasangan langsung untuk gin. Aroma: Sitrus, bunga. Rasa: Kina lembut, jeruk. Finish: Kering dan segar.</li>
-<li><a href="product.html?id=fever-tree-ginger-ale">Fever-Tree Premium Ginger Ale</a> (Fever-Tree · London, UK · 200ml). Jahe yang terasa asli tanpa menutupi whisky di bawahnya. Cocok untuk Irish whiskey dan bourbon. Aroma: Jahe segar. Rasa: Jahe ringan, sitrus. Finish: Hangat tipis.</li>
-<li><a href="product.html?id=fever-tree-soda">Fever-Tree Premium Soda Water</a> (Fever-Tree · London, UK · 200ml). Gelembungnya rapat dan tahan lama. Ini kunci highball ala Jepang. Aroma: Netral. Rasa: Gelembung halus dan rapat. Finish: Bersih.</li></ul>
-<h2>Glassware &amp; Aksesoris</h2><p>Gelas yang tepat mengangkat aroma. Mulai dari Glencairn untuk mencicipi sampai rocks glass untuk santai.</p><ul><li><a href="product.html?id=glencairn-set-2">Glencairn Glass, Set Isi 2</a> (Glencairn · East Kilbride, Scotland · 190ml). Bentuk tulipnya mengumpulkan aroma di bibir gelas. Kalau hanya boleh punya satu jenis gelas whisky, pilih yang ini. </li>
-<li><a href="product.html?id=riedel-rocks-set-2">Riedel Rocks Glass, Set Isi 2</a> (Riedel · Kufstein, Austria · 283ml). Gelas kristal yang lebar dan mantap di tangan, muat untuk satu es batu besar. Pas untuk old fashioned. </li></ul>
-<h2>Gift Set &amp; Bundling</h2><p>Pasangan botol, gelas, dan mixer yang sudah kami rangkai. Siap dijadikan hadiah.</p><ul><li><a href="product.html?id=bundle-duo-glencairn">Duo Glenfiddich 12 + Gratis Gelas Glencairn</a> (TWR Bundle · Speyside, Scotland · 12 tahun · 40% ABV · 2 x 700ml). Dua botol Glenfiddich 12 Years, gratis satu gelas Glencairn. Satu untuk rumah, satu untuk dibawa bertamu. Aroma: Pir segar, sedikit oak. Rasa: Butterscotch, krim, malt. Finish: Lembut dan bersih.</li>
-<li><a href="product.html?id=gift-set-macallan">Gift Set Macallan 12 Sherry Oak</a> (TWR Bundle · Speyside, Scotland · 12 tahun · 40% ABV · 700ml). Macallan 12 Sherry Oak, dua gelas Glencairn, dan boks hadiah hitam dengan kartu ucapan yang bisa kamu isi sendiri. Aroma: Vanila, jahe, buah kering. Rasa: Madu, kismis, rempah sherry. Finish: Panjang, manis kayu oak.</li>
-<li><a href="product.html?id=bundle-highball-toki">Highball Kit Suntory Toki + 6 Soda</a> (TWR Bundle · Blended Japanese, Japan · 43% ABV · 700ml). Satu botol Toki dan enam soda Fever-Tree dalam satu paket. Tinggal siapkan es dan gelas tinggi. Aroma: Basil, apel hijau, madu. Rasa: Grapefruit, anggur hijau, thyme. Finish: Vanila dan sedikit lada putih.</li></ul></div></noscript>
-<!-- seo:end -->
+
+  <section class="section wrap" x-show="wall.length > 2"><div class="section-head"><h2 x-text="cat ? 'Brand ' + cat.name : 'Brand Pilihan'"></h2><a class="pill" href="brands.html">Lihat Semua</a></div>
+    <div class="brand-wall"><template x-for="b in wall" :key="b"><a :href="'shop.html?' + (cat ? 'cat=' + cat.id + '&' : '') + 'brand=' + encodeURIComponent(b)" x-text="b"></a></template></div></section>
+
+  <section class="section wrap" x-show="$store.recent.ids.length"><div class="section-head"><h2>Terakhir Dilihat</h2></div><div x-html="TWR.rail($store.recent.ids)"></div></section>
 </main>
 <script>
 document.addEventListener('alpine:init', () => Alpine.data('shop', () => {
@@ -166,22 +121,23 @@ document.addEventListener('alpine:init', () => Alpine.data('shop', () => {
     age: AGES.filter((a) => base.some(a.test)),
     size: uniq((p) => [p.volume, ...(p.sizes || []).map((s) => s.volume)]),
   };
-  const LABEL = { sub: 'Sub-kategori', country: 'Region / Negara', brand: 'Brand', age: 'Umur', size: 'Ukuran botol' };
+  const LABEL = { sub: 'Sub Kategori', brand: 'Brand', country: 'Negara', age: 'Umur', size: 'Ukuran' };
   const KEYS = Object.keys(LABEL);
+  const BG = { whisky: '#A3631E', wine: '#8E1F3C', spirits: '#23727E', sparkling: '#8C6A14', 'sake-soju': '#39784A', beer: '#B85E10', mixers: '#35609F', glassware: '#62528A', koleksi: '#B51D2D' };
   const empty = () => ({ sub: [], country: [], brand: [], age: [], size: [], promo: false, min: 0, max: MAX });
 
   return {
     MAX,
-    ready: false,
-    limit: 12,
+    cat, per: 24, page: 1, asList: TWR.store.get('list', false),
     sort: ['low', 'high', 'new'].includes(TWR.param('sort')) ? TWR.param('sort') : 'popular',
     f: { ...empty(), sub: list('sub'), country: list('country'), brand: list('brand'), age: list('age'), size: list('size'), promo: TWR.param('promo') === '1', min: +TWR.param('min') || 0, max: Math.min(MAX, +TWR.param('max') || MAX) },
-    openGroups: ['sub', 'country'],
+    openGroups: [],
     init() {
       KEYS.forEach((k) => { if (this.f[k].length && !this.openGroups.includes(k)) this.openGroups.push(k); });
-      this.ready = true;
-      this.$watch('f', () => { this.limit = 12; this.sync(); });
-      this.$watch('sort', () => this.sync());
+      this.$watch('f', () => { this.page = 1; this.sync(); });
+      this.$watch('sort', () => { this.page = 1; this.sync(); });
+      this.$watch('per', () => { this.page = 1; });
+      this.$watch('asList', (v) => TWR.store.set('list', v));
       document.title = this.title + ' | The Whisky Reserve';
     },
     isOpen(k) { return this.openGroups.includes(k); },
@@ -211,6 +167,16 @@ document.addEventListener('alpine:init', () => Alpine.data('shop', () => {
     get results() {
       const by = { popular: (a, b) => b.popularity - a.popularity, low: (a, b) => TWR.finalPrice(a) - TWR.finalPrice(b), high: (a, b) => TWR.finalPrice(b) - TWR.finalPrice(a), new: (a, b) => b.added - a.added };
       return base.filter((p) => this.passes(p)).sort(by[this.sort]);
+    },
+    get pages() { return Math.ceil(this.results.length / this.per); },
+    get from() { return (this.page - 1) * this.per; },
+    get to() { return Math.min(this.from + this.per, this.results.length); },
+    get shown() { return this.results.slice(this.from, this.to); },
+    go(n) { this.page = n; this.$refs.top.scrollIntoView({ block: 'start' }); },
+    get wall() { const n = {}; (cat ? TWR.P.filter((p) => p.category === cat.id) : TWR.P).forEach((p) => { if (p.category !== 'koleksi') n[p.brand] = (n[p.brand] || 0) + p.popularity; }); return Object.keys(n).sort((a, b) => n[b] - n[a]).slice(0, 16); },
+    get banner() {
+      const items = (q ? base : TWR.P.filter((p) => this.passes(p) && (!cat || p.category === cat.id))).slice().sort((a, b) => b.popularity - a.popularity).slice(0, 2);
+      return { title: this.title, items, bg: q ? '#2B2B2B' : this.f.promo && !cat ? '#D32234' : BG[cat && cat.id] || '#A3631E' };
     },
     get chips() {
       const out = KEYS.flatMap((k) => this.f[k].map((v) => ({ key: k, value: v, label: [...subs, ...AGES].find((o) => o.value === v && (k === 'sub' || k === 'age'))?.label || v })));

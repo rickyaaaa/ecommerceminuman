@@ -5,62 +5,65 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Keranjang | The Whisky Reserve</title>
   <meta name="description" content="Periksa pesananmu sebelum checkout.">
-  <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#0E0C0A">
+  <meta name="robots" content="noindex"><!-- demo: hapus saat situs final tayang -->
+  <meta name="theme-color" content="#A00F12">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cormorant-garamond-latin.woff2" crossorigin>
-  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/theme.css?v=7f7ad5e9">
-  <link rel="stylesheet" href="assets/css/utilities.css?v=cd9a5777">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/jost-latin.woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/theme.css?v=eecf236e">
+  <link rel="stylesheet" href="assets/css/utilities.css?v=40cff6fa">
   <script>try { if (localStorage.getItem('twr_age_ok') === 'true') document.documentElement.classList.add('age-ok') } catch (e) {}</script>
   <script src="assets/data/config.js?v=36ee5356"></script>
-  <script src="assets/js/tailwind.config.js?v=d7141577"></script>
+  <script src="assets/js/tailwind.config.js?v=ae269036"></script>
   <script src="assets/data/products.js?v=65be4b81"></script>
   <script src="assets/data/guides.js?v=9368c2ed"></script>
-  <script src="assets/js/icons.js?v=38994f80"></script>
-  <script src="assets/js/app.js?v=4d06690e"></script>
-  <script src="assets/js/components.js?v=15999c44"></script>
+  <script src="assets/js/icons.js?v=7b3dee6d"></script>
+  <script src="assets/js/app.js?v=009d6709"></script>
+  <script src="assets/js/components.js?v=53c2a723"></script>
   <script defer blocking="render" src="assets/vendor/alpine-focus-3.14.9.min.js"></script>
   <script defer blocking="render" src="assets/vendor/alpine-3.14.9.min.js"></script>
 </head>
-<body x-data>
+<body x-data :class="$store.cart.count && 'has-cartbar'">
 <script>TWR.top('cart')</script>
-<main id="main" class="wrap pt-8 pb-14 lg:pt-12 lg:pb-24">
-  <h1>Keranjang</h1>
+<main id="main" class="wrap pt-7 lg:pt-10">
+  <h1 x-show="$store.cart.count">Keranjang</h1>
 
-  <div x-cloak x-show="!$store.cart.count" class="py-20 grid justify-items-center text-center gap-2">
-    <svg class="icon icon-empty muted" aria-hidden="true"><use href="#i-whisky"></use></svg>
-    <p class="h3 display mt-2">Keranjangmu masih kosong</p><p class="muted max-w-[40ch]">Mulai dari botol yang paling sering dipilih, atau cari berdasarkan region favoritmu.</p>
-    <a href="shop.html" class="btn btn-primary mt-4">Mulai Belanja</a>
+  <div x-cloak x-show="!$store.cart.count" class="py-16 lg:py-24 grid justify-items-center text-center gap-4">
+    <svg class="icon icon-empty" aria-hidden="true"><use href="#i-cart"></use></svg>
+    <h1>Keranjangmu masih kosong</h1>
+    <a href="shop.html" class="btn btn-primary">Lihat Semua Produk</a>
   </div>
 
-  <div x-cloak x-show="$store.cart.count" class="mt-8 lg:mt-10 grid lg:grid-cols-[1fr_380px] gap-10 lg:gap-16 items-start">
+  <div x-cloak x-show="$store.cart.count" class="mt-4 lg:mt-8 grid lg:grid-cols-[1fr_380px] gap-8 lg:gap-14 items-start">
     <div>
       <div class="cart-head" aria-hidden="true"><span>Produk</span><span>Jumlah</span><span class="text-right">Total</span></div>
       <ul><template x-for="l in $store.cart.lines" :key="l.key"><li class="cart-row">
         <a :href="'product.html?id=' + l.id" class="cart-img" tabindex="-1" aria-hidden="true"><img :src="l.product.image" alt=""></a>
-        <div class="cart-info"><p class="eyebrow" x-text="l.product.brand"></p><a :href="'product.html?id=' + l.id" class="block mt-1 font-medium leading-snug hover:text-amberh transition-colors" x-text="l.product.name"></a>
+        <div class="cart-info"><p class="eyebrow" x-text="l.product.brand"></p><a :href="'product.html?id=' + l.id" class="block mt-1 font-medium leading-snug hover:text-brand" x-text="l.product.name"></a>
           <p class="muted text-sm mt-1 price"><span x-text="l.volume"></span> · <s x-show="l.unit < l.normal" x-text="TWR.rp(l.normal)"></s> <span x-text="TWR.rp(l.unit)"></span></p></div>
         <div class="cart-qty"><div class="stepper"><button type="button" aria-label="Kurangi jumlah" @click="$store.cart.setQty(l, l.qty - 1)"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-minus"></use></svg></button><output class="num" x-text="l.qty"></output><button type="button" aria-label="Tambah jumlah" @click="$store.cart.setQty(l, l.qty + 1)"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"></use></svg></button></div>
           <button type="button" class="icon-btn muted" :aria-label="'Hapus ' + l.product.name" @click="$store.cart.remove(l)"><svg class="icon" aria-hidden="true"><use href="#i-trash-2"></use></svg></button></div>
         <p class="cart-total price font-semibold" x-text="TWR.rp(l.total)"></p>
       </li></template></ul>
-      <a href="shop.html" class="link-more mt-4"><svg class="icon icon-sm !transform-none" aria-hidden="true"><use href="#i-arrow-left"></use></svg>Lanjut belanja</a>
+      <a href="shop.html" class="link-more mt-4"><svg class="icon icon-sm " aria-hidden="true"><use href="#i-arrow-left"></use></svg>Lanjut belanja</a>
     </div>
 
-    <aside class="summary lg:sticky lg:top-[100px]" aria-labelledby="ringkasan" x-data="{ code: '', error: '' }">
+    <aside class="summary lg:sticky lg:top-[150px]" aria-labelledby="ringkasan" x-data="{ code: '', error: '' }">
       <h2 id="ringkasan" class="h3">Ringkasan</h2>
       <form class="mt-5" @submit.prevent="error = $store.cart.applyCode(code) ? '' : 'Kode tidak dikenali. Coba WHISKY10 untuk demo ini.'; if (!error) { code = ''; $store.ui.notify('Kode promo terpasang') }" x-show="!$store.cart.code">
         <label class="field-label" for="promo">Kode promo</label><div class="flex gap-2"><input id="promo" class="input uppercase placeholder:normal-case" x-model="code" :aria-invalid="!!error" placeholder="WHISKY10" autocomplete="off" required><button class="btn btn-outline">Terapkan</button></div>
         <p class="error" role="alert" x-show="error" x-text="error"></p></form>
-      <div x-show="$store.cart.code" class="mt-5 flex items-center justify-between gap-3 min-h-[48px] border border-line rounded pl-4"><span class="flex items-center gap-2"><svg class="icon text-amber" aria-hidden="true"><use href="#i-ticket-percent"></use></svg><span x-text="$store.cart.code"></span></span><button type="button" class="icon-btn muted" aria-label="Lepas kode promo" @click="$store.cart.removeCode()"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-x"></use></svg></button></div>
+      <div x-show="$store.cart.code" class="mt-5 flex items-center justify-between gap-3 min-h-[48px] border border-line rounded pl-4"><span class="flex items-center gap-2"><svg class="icon text-brand" aria-hidden="true"><use href="#i-ticket-percent"></use></svg><span x-text="$store.cart.code"></span></span><button type="button" class="icon-btn muted" aria-label="Lepas kode promo" @click="$store.cart.removeCode()"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-x"></use></svg></button></div>
       <dl class="totals mt-6"><div><dt>Subtotal</dt><dd class="price" x-text="TWR.rp($store.cart.subtotal)"></dd></div><div x-show="$store.cart.discount"><dt>Diskon</dt><dd class="price" x-text="'- ' + TWR.rp($store.cart.discount)"></dd></div><div><dt>Ongkir</dt><dd class="muted">Dihitung di checkout</dd></div><div class="grand"><dt>Total</dt><dd class="price" x-text="TWR.rp($store.cart.total)"></dd></div></dl>
       <a href="checkout.html" class="btn btn-primary w-full mt-6">Checkout</a>
-      <a :href="TWR.wa($store.cart.waText())" target="_blank" rel="noopener" class="btn btn-outline w-full mt-3"><svg class="icon" aria-hidden="true"><use href="#i-message-circle"></use></svg>Pesan via WhatsApp</a>
+      <a :href="TWR.wa($store.cart.waText())" target="_blank" rel="noopener" class="btn btn-wa w-full mt-3"><svg class="icon icon-wa" aria-hidden="true"><use href="#i-whatsapp"></use></svg>Pesan via WhatsApp</a>
     </aside>
   </div>
 
-  <section class="pt-16 lg:pt-24" x-cloak x-show="$store.cart.mixers.length"><div class="section-head"><h2>Tambah mixer?</h2></div><div class="grid-products"><template x-for="p in $store.cart.mixers" :key="p.id"><div x-html="TWR.card(p)"></div></template></div></section>
+  <section class="section mt-6"><div class="section-head"><h2 x-text="$store.cart.mixers.length ? 'Tambah Mixer?' : 'Biar Makin Spesial! 🎉'">Biar Makin Spesial! 🎉</h2><a class="pill" href="shop.html?cat=koleksi">Lihat Semua</a></div>
+    <div x-html="TWR.rail($store.cart.mixers.length ? $store.cart.mixers : ['gift-set-macallan', 'bundle-duo-glencairn', 'bundle-highball-toki', 'glencairn-set-2', 'riedel-rocks-set-2', 'fever-tree-tonic'])"></div></section>
+  <section class="section" x-show="$store.recent.ids.length"><div class="section-head"><h2>Terakhir Dilihat</h2></div><div x-html="TWR.rail($store.recent.ids)"></div></section>
+
+  <div class="cart-bar" x-cloak x-show="$store.cart.count"><p class="flex justify-between font-bold text-[18px] mb-2"><span>Total</span><span class="price" x-text="TWR.rp($store.cart.total)"></span></p><a href="checkout.html" class="btn btn-primary w-full">Checkout</a></div>
 </main>
 <script>TWR.bottom('cart')</script>
 </body>

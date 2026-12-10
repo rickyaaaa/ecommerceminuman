@@ -24,9 +24,13 @@ Tailwind CDN mati secara default, dan class yang dipakai sudah ada di `assets/cs
 ## Deploy
 
 ```bash
-node tools/seo.mjs      # perbarui versi CSS/JS, sitemap, dan teks untuk bot
+node tools/version.mjs  # perbarui versi CSS/JS
 git add -A && git commit -m "..." && git push
 bash tools/deploy.sh    # unggah commit terakhir ke demo.ricksitestudio.com
 ```
 
 `deploy.sh` memakai login SSH di komputer masing-masing. Tidak ada password atau key di repo ini. Jangan mengedit file langsung di server, karena deploy berikutnya akan menimpanya.
+
+Situs ini disembunyikan dari Google karena masih demo. Saat situs final tayang, hapus baris `X-Robots-Tag` di `.htaccess` dan baris `<meta name="robots">` di tiap halaman.
+
+Desain gelap yang pertama tersimpan di tag `v1-premium`.

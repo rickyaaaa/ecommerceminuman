@@ -1,10 +1,9 @@
 Options -Indexes
 
-# Sembunyikan seluruh situs dari Google dan mesin pencari AI:
-# hapus tanda # di baris "Header set X-Robots-Tag" di bawah.
+# X-Robots-Tag menyembunyikan situs demo ini dari Google. Hapus barisnya saat situs final tayang.
 
 <IfModule mod_headers.c>
-  # Header set X-Robots-Tag "noindex, nofollow"
+  Header set X-Robots-Tag "noindex, nofollow"
 
   Header set X-Content-Type-Options "nosniff"
   Header set X-Frame-Options "SAMEORIGIN"

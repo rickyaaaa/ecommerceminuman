@@ -40,27 +40,39 @@
     }).sort((a, b) => b.popularity - a.popularity);
   }
 
+  const alcohol = (p) => !['mixers', 'glassware'].includes(p.category);
+
+  /* Kartu produk: dipakai di semua halaman */
   function card(p) {
     const price = finalPrice(p);
+    const tag = p.badges.includes('low-stock') ? ['low-stock', BADGE['low-stock']] : p.badges.includes('new') ? ['new', BADGE.new] : null;
     return `<article class="pcard">
-      <div class="pcard-media">
-        <a href="product.html?id=${p.id}" tabindex="-1" aria-hidden="true"><img src="${p.image}" alt="" width="600" height="800" loading="lazy" decoding="async"></a>
-        <div class="badges">${badges(p).slice(0, 2).map((b) => `<span class="badge badge-${b.key}">${b.label}</span>`).join('')}</div>
-        <button type="button" class="icon-btn pcard-wish" @click="$store.wish.toggle('${p.id}')" :aria-pressed="$store.wish.has('${p.id}')" aria-label="Simpan ${esc(p.name)} ke wishlist">${icon('heart', 'icon-heart')}</button>
-        <button type="button" class="btn btn-primary pcard-quick" @click="$store.cart.add('${p.id}')" aria-label="Tambah ${esc(p.name)} ke keranjang">Tambah ke Keranjang</button>
-        <button type="button" class="pcard-plus" @click="$store.cart.add('${p.id}')" aria-label="Tambah ${esc(p.name)} ke keranjang">${icon('plus')}</button>
+      <div class="pcard-media"><img src="${p.image}" alt="" width="730" height="730" loading="lazy" decoding="async">
+        ${tag ? `<div class="badges"><span class="badge badge-${tag[0]}">${tag[1]}</span></div>` : ''}
+        ${p.salePrice ? `<span class="save">Hemat ${percent(p)}%</span>` : ''}${alcohol(p) ? '<span class="age21" aria-hidden="true">21+</span>' : ''}</div>
+      <p class="pcard-brand">${esc(p.brand)}</p>
+      <h3 class="pcard-title"><a href="product.html?id=${p.id}" title="${esc(p.name)}">${esc(p.name)} ${esc(p.volume || '')}</a></h3>
+      <p class="price">${p.salePrice ? `<s class="price-old"><span class="sr-only">Harga normal </span>${rp(p.price)}</s>` : ''}<span class="price-now ${p.salePrice ? 'is-sale' : ''}">${rp(price)}</span></p>
+      <div class="pcard-actions">
+        <button type="button" class="icon-btn qv" @click="$store.ui.quickView('${p.id}')" aria-label="Lihat cepat ${esc(p.name)}">${icon('search')}</button>
+        <button type="button" class="icon-btn add" @click="$store.cart.add('${p.id}')" aria-label="Tambah ${esc(p.name)} ke keranjang">${icon('cart-plus')}</button>
       </div>
-      <p class="eyebrow mt-4">${esc(p.brand)} · ${esc(p.region)}</p>
-      <h3 class="pcard-title mt-1"><a href="product.html?id=${p.id}">${esc(p.name)}</a></h3>
-      <p class="muted text-[13px] mt-1 num">${esc(spec(p))}</p>
-      <p class="price mt-2 flex flex-wrap items-baseline gap-x-2">
-        ${p.salePrice ? `<s class="price-old"><span class="sr-only">Harga normal </span>${rp(p.price)}</s>` : ''}<span class="price-now">${rp(price)}</span>
-      </p>
     </article>`;
   }
 
+  /* Baris produk yang bisa digeser, dengan tombol panah di desktop */
+  const rail = (list) => `<div class="products rail-wrap" x-data="rail">
+      <div class="rail bleed" x-ref="rail" @scroll.passive.throttle.100ms="update()" @resize.window.debounce="update()">${pickList(list).map((p) => `<div>${card(p)}</div>`).join('')}</div>${arrows}</div>`;
+  const pickList = (list) => list.map((x) => (typeof x === 'string' ? byId.get(x) : x)).filter(Boolean);
+  const arrows = `<button type="button" class="arrow arrow-l" aria-label="Geser ke kiri" :disabled="atStart" @click="go(-1)">${icon('chevron-left', 'icon-sm')}</button><button type="button" class="arrow arrow-r" aria-label="Geser ke kanan" :disabled="atEnd" @click="go(1)">${icon('chevron-right', 'icon-sm')}</button>`;
+
+  /* Banner kecil: latar warna + botol dari katalog. Ganti dengan foto kampanye kalau sudah ada. */
+  const banner = (b) => `<a class="bnr ${b.flip ? 'flip' : ''}" href="${b.href}" style="background:${b.bg}${b.ink ? ';color:' + b.ink : ''}"><span class="bnr-t"><b>${b.title}</b><span>${b.text}</span></span><span class="bnr-i" aria-hidden="true">${pickList(b.items).map((p) => `<img src="${p.image}" alt="" width="730" height="730" loading="lazy">`).join('')}</span></a>`;
+  const banners = (cls, list) => `<div class="banners ${cls} rail-wrap" x-data="rail"><div class="rail bleed" x-ref="rail" @scroll.passive.throttle.100ms="update()" @resize.window.debounce="update()">${list.map(banner).join('')}</div>${arrows}</div>`;
+
   window.TWR = {
-    C, P, store, esc, icon, rp, param, sizeOf, finalPrice, percent, spec, badges, wa, search, card,
+    C, P, store, esc, icon, rp, param, sizeOf, finalPrice, percent, spec, badges, wa, search, card, rail, banners, arrows, alcohol,
+    put: (html) => document.currentScript.insertAdjacentHTML('beforebegin', html), // tulis HTML di posisi <script> yang memanggil
     get: (id) => byId.get(id),
     pick: (ids) => ids.map((id) => byId.get(id)).filter(Boolean),
     category: (id) => window.TWR_CATEGORIES.find((c) => c.id === id),
@@ -69,22 +81,6 @@
     fresh: P.filter((p) => p.badges.includes('new')).sort((a, b) => b.added - a.added),
     brands: [...new Set(P.filter((p) => p.category !== 'koleksi').map((p) => p.brand))].sort((a, b) => a.localeCompare(b, 'id'))
       .map((name) => ({ name, count: P.filter((p) => p.brand === name).length })),
-  };
-
-  /* Judul, deskripsi, dan canonical untuk halaman yang isinya ditentukan ?id= */
-  window.TWR.meta = (item, page) => {
-    const set = (sel, value) => document.querySelector(sel)?.setAttribute('content', value);
-    const link = document.createElement('link');
-    link.rel = 'canonical';
-    link.href = new URL(page + (item ? '?id=' + item.id : ''), location.href).href;
-    document.head.append(link);
-    if (!item) return;
-    const title = (item.name || item.title) + ' | ' + C.name;
-    const text = item.description || item.excerpt;
-    document.title = title;
-    set('meta[name=description]', text);
-    set('meta[property="og:title"]', title);
-    set('meta[property="og:description"]', text);
   };
 
   document.addEventListener('alpine:init', () => {
@@ -103,8 +99,10 @@
       lang: 'ID',
       waHref: null, // halaman produk mengisi pesan WA yang lebih spesifik
       _timer: null,
+      quick: null, // produk yang tampil di Lihat Cepat
       open(name) { this.toast.show = false; this.panel = name; },
       close() { this.panel = null; },
+      quickView(id) { this.quick = byId.get(id); this.open('quick'); },
       notify(text, action = null) {
         clearTimeout(this._timer);
         this.toast = { show: true, text, action };
@@ -186,6 +184,13 @@
         store.set('wish', this.ids);
         Alpine.store('ui').notify(on ? 'Disimpan ke wishlist' : 'Dihapus dari wishlist', on ? { label: 'Lihat', run: () => Alpine.store('ui').open('account') } : null);
       },
+    });
+
+    /* ---------- Terakhir dilihat ---------- */
+    Alpine.store('recent', {
+      ids: store.get('recent', []).filter((id) => byId.has(id)),
+      see(id) { this.ids = [id, ...this.ids.filter((i) => i !== id)].slice(0, 12); store.set('recent', this.ids); },
+      except(id) { return this.ids.filter((i) => i !== id); },
     });
 
     /* Tab lain mengubah keranjang: ikut sinkron */

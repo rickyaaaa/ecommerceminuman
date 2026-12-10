@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Tentang &amp; Store Kami | The Whisky Reserve</title>
   <meta name="description" content="Cara The Whisky Reserve memilih whisky dan spirits: asal yang jelas, catatan rasa yang mudah dipahami, dan hanya untuk usia 21 tahun ke atas.">
-  <link rel="canonical" href="https://demo.ricksitestudio.com/about.html">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="id_ID">
   <meta property="og:site_name" content="The Whisky Reserve">
@@ -13,37 +12,37 @@
   <meta property="og:description" content="Cara The Whisky Reserve memilih whisky dan spirits: asal yang jelas, catatan rasa yang mudah dipahami, dan hanya untuk usia 21 tahun ke atas.">
   <meta property="og:image" content="https://demo.ricksitestudio.com/assets/img/scenes/hero.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#0E0C0A">
+  <meta name="robots" content="noindex"><!-- demo: hapus saat situs final tayang -->
+  <meta name="theme-color" content="#A00F12">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cormorant-garamond-latin.woff2" crossorigin>
-  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/theme.css?v=7f7ad5e9">
-  <link rel="stylesheet" href="assets/css/utilities.css?v=cd9a5777">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/jost-latin.woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/theme.css?v=eecf236e">
+  <link rel="stylesheet" href="assets/css/utilities.css?v=40cff6fa">
   <script>try { if (localStorage.getItem('twr_age_ok') === 'true') document.documentElement.classList.add('age-ok') } catch (e) {}</script>
   <script src="assets/data/config.js?v=36ee5356"></script>
-  <script src="assets/js/tailwind.config.js?v=d7141577"></script>
+  <script src="assets/js/tailwind.config.js?v=ae269036"></script>
   <script src="assets/data/products.js?v=65be4b81"></script>
   <script src="assets/data/guides.js?v=9368c2ed"></script>
-  <script src="assets/js/icons.js?v=38994f80"></script>
-  <script src="assets/js/app.js?v=4d06690e"></script>
-  <script src="assets/js/components.js?v=15999c44"></script>
+  <script src="assets/js/icons.js?v=7b3dee6d"></script>
+  <script src="assets/js/app.js?v=009d6709"></script>
+  <script src="assets/js/components.js?v=53c2a723"></script>
   <script defer blocking="render" src="assets/vendor/alpine-focus-3.14.9.min.js"></script>
   <script defer blocking="render" src="assets/vendor/alpine-3.14.9.min.js"></script>
 </head>
 <body x-data>
 <script>TWR.top('about')</script>
 <main id="main">
-  <section class="about-hero">
+  <div class="wrap"><section class="about-hero">
     <img src="assets/img/scenes/store.webp" width="1800" height="1000" alt="Ilustrasi rak botol whisky dengan cahaya hangat" fetchpriority="high">
-    <div class="wrap"><h1>Tempat yang tenang untuk memilih botol berikutnya</h1></div>
-  </section>
+    <h1>Tentang The Whisky Reserve</h1>
+  </section></div>
 
   <section class="section"><div class="wrap grid lg:grid-cols-12 gap-8 lg:gap-12">
     <h2 class="lg:col-span-4">Cerita kami</h2>
     <div class="lg:col-span-7 prose text-[17px]"><p>The Whisky Reserve mengkurasi whisky dan spirits untuk orang yang ingin tahu apa yang ada di gelasnya. Setiap botol di katalog datang dengan asal, umur, dan catatan rasa yang jelas.</p><p class="muted">[COPY DARI KLIEN: sejarah brand, siapa di baliknya, dan sejak kapan berdiri]</p></div>
   </div></section>
 
-  <section class="section on-cream"><div class="wrap grid lg:grid-cols-12 gap-8 lg:gap-12">
+  <section class="section"><div class="wrap grid lg:grid-cols-12 gap-8 lg:gap-12">
     <h2 class="lg:col-span-4">Cara kami memilih</h2>
     <dl class="lg:col-span-8 values">
       <div><dt class="h3 display">Asal yang jelas</dt><dd>Distillery, region, dan jenis cask ditulis di setiap halaman produk.</dd></div>
@@ -54,13 +53,13 @@
 
   <section class="section" id="store"><div class="wrap">
     <h2>Store kami</h2>
-    <div class="mt-8 lg:mt-10 grid lg:grid-cols-[5fr_7fr] gap-8 lg:gap-12 items-stretch">
+    <div class="mt-4 grid lg:grid-cols-[5fr_7fr] gap-8 lg:gap-12 items-stretch">
       <div>
         <figure class="ph aspect-[4/3]"><span>[FOTO STORE]</span></figure>
         <dl class="specs mt-6"><div><dt>Alamat</dt><dd x-text="TWR.C.alamat"></dd></div><div><dt>Jam buka</dt><dd x-text="TWR.C.jam"></dd></div><div><dt>WhatsApp</dt><dd x-text="TWR.C.whatsappLabel + ', 24/7'"></dd></div><div><dt>Email</dt><dd x-text="TWR.C.email"></dd></div></dl>
-        <a class="btn btn-primary mt-6" :href="TWR.wa('Halo The Whisky Reserve, saya ingin berkunjung ke store.')" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-message-circle"></use></svg>Tanya lewat WhatsApp</a>
+        <a class="btn btn-primary mt-6" :href="TWR.wa('Halo The Whisky Reserve, saya ingin berkunjung ke store.')" target="_blank" rel="noopener"><svg class="icon icon-wa" aria-hidden="true"><use href="#i-whatsapp"></use></svg>Tanya lewat WhatsApp</a>
       </div>
-      <div class="ph min-h-[340px]" role="img" aria-label="Tempat peta lokasi store"><span><svg class="icon icon-lg mx-auto mb-3 text-amber" aria-hidden="true"><use href="#i-map-pin"></use></svg>[EMBED PETA LOKASI]</span></div>
+      <div class="ph min-h-[340px]" role="img" aria-label="Tempat peta lokasi store"><span><svg class="icon icon-lg mx-auto mb-3 text-brand" aria-hidden="true"><use href="#i-map-pin"></use></svg>[EMBED PETA LOKASI]</span></div>
     </div>
   </div></section>
 </main>
