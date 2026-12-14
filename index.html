@@ -16,7 +16,7 @@
   <meta name="theme-color" content="#A00F12">
   <link rel="icon" href="assets/img/favicon.svg?v=2a372867" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/jost-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/theme.css?v=eecf236e">
+  <link rel="stylesheet" href="assets/css/theme.css?v=a05711c0">
   <link rel="stylesheet" href="assets/css/utilities.css?v=40cff6fa">
   <script>try { if (localStorage.getItem('twr_age_ok') === 'true') document.documentElement.classList.add('age-ok') } catch (e) {}</script>
   <script src="assets/data/config.js?v=36ee5356"></script>
@@ -24,7 +24,7 @@
   <script src="assets/data/products.js?v=5ea17688"></script>
   <script src="assets/data/guides.js?v=a56256ee"></script>
   <script src="assets/js/icons.js?v=7b3dee6d"></script>
-  <script src="assets/js/app.js?v=009d6709"></script>
+  <script src="assets/js/app.js?v=7876cc50"></script>
   <script src="assets/js/components.js?v=09946c0e"></script>
   <script defer blocking="render" src="assets/vendor/alpine-focus-3.14.9.min.js"></script>
   <script defer blocking="render" src="assets/vendor/alpine-3.14.9.min.js"></script>
@@ -56,7 +56,7 @@
       ['whisky', 'Whisky', '#A3631E', 'macallan-12-sherry-oak'], ['wine', 'Wine', '#8E1F3C', 'penfolds-bin-389'], ['spirits', 'Spirits', '#2F8F9D', 'hendricks-gin'],
       ['sparkling', 'Sparkling', '#E3B23C', 'moet-imperial'], ['sake-soju', 'Sake & Soju', '#5AA469', 'jinro-chamisul-original'], ['beer', 'Beer', '#E9822B', 'asahi-super-dry'],
       ['mixers', 'Mixers', '#4B77BE', 'fever-tree-tonic'], ['glassware', 'Glassware', '#7C6A9C', 'glencairn-set-2', 1], ['koleksi', 'Gift Set', '#D32234', 'gift-set-macallan', 1],
-    ].map(([id, label, bg, p, small]) => `<li><a class="cat-link" href="shop.html?cat=${id}"><span class="disc" style="background:${bg}"><img class="${small ? 'small' : ''}" src="${TWR.get(p).image}" alt="" width="730" height="730"></span>${label}</a></li>`).join('') + '</ul>');
+    ].map(([id, label, bg, p, small]) => `<li><a class="cat-link" href="shop.html?cat=${id}"><span class="disc" style="background:${bg}"><img class="${small ? 'small' : ''}" src="${(TWR.get(p) || TWR.P.find((x) => x.category === id) || TWR.P[0]).image}" alt="" width="730" height="730"></span>${label}</a></li>`).join('') + '</ul>');
   </script></nav>
 
   <section class="section wrap">

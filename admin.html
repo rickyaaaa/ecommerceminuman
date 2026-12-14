@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dashboard Admin | The Whisky Reserve</title>
+  <meta name="description" content="Prototype dashboard admin The Whisky Reserve: pesanan, produk, dan pengaturan toko.">
+  <meta name="robots" content="noindex, nofollow"><!-- dashboard admin tidak boleh diindeks -->
+  <meta name="theme-color" content="#A00F12">
+  <link rel="icon" href="assets/img/favicon.svg?v=2a372867" type="image/svg+xml">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/jost-latin.woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/theme.css?v=a05711c0">
+  <link rel="stylesheet" href="assets/css/utilities.css?v=40cff6fa">
+  <link rel="stylesheet" href="assets/css/admin.css?v=25a8abec">
+  <script src="assets/data/config.js?v=36ee5356"></script>
+  <script src="assets/data/products.js?v=5ea17688"></script>
+  <script src="assets/js/icons.js?v=7b3dee6d"></script>
+  <script src="assets/js/app.js?v=7876cc50"></script>
+  <script src="assets/js/admin.js?v=e530eb3f"></script>
+  <script defer blocking="render" src="assets/vendor/alpine-focus-3.14.9.min.js"></script>
+  <script defer blocking="render" src="assets/vendor/alpine-3.14.9.min.js"></script>
+</head>
+<body x-data="admin" class="adm" :class="authed ? 'is-app' : 'is-login'">
+<script>TWR.put(TWRA.sprite)</script>
+
+<!-- ============================================================ Login -->
+<main class="login" x-show="!authed" x-cloak>
+  <form class="login-card" novalidate @submit.prevent="signIn()">
+    <img src="assets/img/logo-dark.svg?v=58169a3a" alt="The Whisky Reserve" width="247" height="48" class="login-logo">
+    <h1 class="mt-7">Masuk ke dashboard</h1>
+    <p class="muted mt-1">Kelola pesanan, produk, dan promo toko.</p>
+    <label class="field mt-6"><span>Email</span><input class="input" type="email" autocomplete="username" x-model="login.email"></label>
+    <label class="field mt-4"><span>Kata sandi</span><input class="input" type="password" autocomplete="current-password" x-model="login.password"></label>
+    <p class="error" role="alert" x-show="login.error" x-text="login.error"></p>
+    <button class="btn btn-primary w-full mt-6">Masuk</button>
+    <p class="demo-note mt-5"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-info"></use></svg>Mode demo · data tersimpan di browser ini</p>
+  </form>
+</main>
+
+<!-- ============================================================ Aplikasi -->
+<div class="app" x-show="authed" x-cloak>
+  <a class="skip-link" href="#main">Langsung ke konten</a>
+
+  <aside class="side" aria-label="Menu admin">
+    <a href="#ringkasan" class="side-logo" aria-label="Ringkasan"><img src="assets/img/logo-dark.svg?v=58169a3a" alt="" width="247" height="48"></a>
+    <p class="side-tag">Admin</p>
+    <nav class="side-nav">
+      <a href="#ringkasan" :aria-current="view === 'ringkasan' && 'page'"><svg class="icon" aria-hidden="true"><use href="#i-chart-column"></use></svg>Ringkasan</a>
+      <a href="#pesanan" :aria-current="view === 'pesanan' && 'page'"><svg class="icon" aria-hidden="true"><use href="#i-clipboard"></use></svg>Pesanan<span class="count num" x-show="todo" x-text="todo" :aria-label="todo + ' perlu diproses'"></span></a>
+      <a href="#produk" :aria-current="view === 'produk' && 'page'"><svg class="icon" aria-hidden="true"><use href="#i-bottle-wine"></use></svg>Produk</a>
+      <a href="#pengaturan" :aria-current="view === 'pengaturan' && 'page'"><svg class="icon" aria-hidden="true"><use href="#i-sliders-horizontal"></use></svg>Pengaturan</a>
+    </nav>
+    <div class="side-foot">
+      <a href="index.html" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-store"></use></svg>Lihat Toko<svg class="icon icon-sm ml-auto" aria-hidden="true"><use href="#i-external-link"></use></svg></a>
+      <button type="button" @click="signOut()"><svg class="icon" aria-hidden="true"><use href="#i-log-out"></use></svg>Keluar</button>
+      <p class="demo-note"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-info"></use></svg>Mode demo · data di browser ini</p>
+    </div>
+  </aside>
+
+  <header class="topbar">
+    <a href="#ringkasan" aria-label="Ringkasan"><img src="assets/img/logo-dark.svg?v=58169a3a" alt="The Whisky Reserve" width="247" height="48"></a>
+    <span class="side-tag">Admin</span>
+    <a class="icon-btn ml-auto" href="index.html" target="_blank" rel="noopener" aria-label="Lihat toko (tab baru)"><svg class="icon" aria-hidden="true"><use href="#i-store"></use></svg></a>
+    <button type="button" class="icon-btn" aria-label="Keluar" @click="signOut()"><svg class="icon" aria-hidden="true"><use href="#i-log-out"></use></svg></button>
+  </header>
+
+  <main id="main" class="main">
+    <div class="page-head">
+      <div><p class="muted text-[15px]" x-text="today"></p><h1 tabindex="-1" x-text="view === 'ringkasan' ? greeting + ', Admin' : title"></h1></div>
+      <button type="button" class="btn btn-primary" x-show="view === 'produk'" @click="newProduct()"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"></use></svg>Tambah Produk</button>
+    </div>
+
+    <!-- ======================================== Ringkasan -->
+    <div x-show="view === 'ringkasan'">
+      <section class="kpis" aria-label="Angka utama">
+        <div class="card kpi">
+          <p class="kpi-label">Penjualan hari ini</p>
+          <p class="kpi-value num" x-text="rp(kpi.today.total)"></p>
+          <p class="kpi-sub"><span x-text="kpi.today.count + ' pesanan'"></span><template x-if="kpi.todayDelta"><span class="delta" :class="kpi.todayDelta.up ? 'up' : 'down'"><svg class="icon icon-sm" aria-hidden="true"><use :href="kpi.todayDelta.up ? '#i-trending-up' : '#i-trending-down'"></use></svg><span x-text="(kpi.todayDelta.up ? 'naik ' : 'turun ') + kpi.todayDelta.pct + '%'"></span></span></template></p>
+          <p class="kpi-note">dibanding kemarin di jam yang sama</p>
+        </div>
+        <a class="card kpi kpi-link" href="#pesanan" @click="tab = 'proses'">
+          <p class="kpi-label">Perlu diproses</p>
+          <p class="kpi-value num" x-text="todo + ' pesanan'"></p>
+          <p class="kpi-sub"><span x-text="kpi.waiting + ' menunggu bayar'"></span><span aria-hidden="true">·</span><span x-text="kpi.paid + ' siap dikemas'"></span></p>
+          <p class="kpi-note link">Buka daftar pesanan</p>
+        </a>
+        <div class="card kpi">
+          <p class="kpi-label">Penjualan 30 hari</p>
+          <p class="kpi-value num" x-text="short(kpi.month.total)"></p>
+          <p class="kpi-sub"><span x-text="kpi.month.count + ' pesanan'"></span><template x-if="kpi.monthDelta"><span class="delta" :class="kpi.monthDelta.up ? 'up' : 'down'"><svg class="icon icon-sm" aria-hidden="true"><use :href="kpi.monthDelta.up ? '#i-trending-up' : '#i-trending-down'"></use></svg><span x-text="(kpi.monthDelta.up ? 'naik ' : 'turun ') + kpi.monthDelta.pct + '%'"></span></span></template></p>
+          <p class="kpi-note">dibanding 30 hari sebelumnya</p>
+        </div>
+        <a class="card kpi kpi-link" href="#produk" @click="plow = true; pcat = ''; pq = ''">
+          <p class="kpi-label">Stok menipis</p>
+          <p class="kpi-value num" :class="kpi.low && 'warn'" x-text="kpi.low + ' produk'"></p>
+          <p class="kpi-sub"><span x-text="kpi.out ? kpi.out + ' sudah habis' : 'Belum ada yang habis'"></span></p>
+          <p class="kpi-note link" x-text="'Stok ' + LOW + ' botol atau kurang'"></p>
+        </a>
+      </section>
+
+      <div class="dash-grid">
+        <section class="card chart-card" aria-labelledby="chart-title">
+          <div class="card-head">
+            <div><h2 id="chart-title" class="h3">Penjualan harian</h2><p class="muted text-[15px]"><span class="num" x-text="rp(chart.sum)"></span> dari <span class="num" x-text="chart.orders"></span> pesanan</p></div>
+            <div class="seg" role="group" aria-label="Rentang waktu"><button type="button" :aria-pressed="range === 7" @click="range = 7">7 hari</button><button type="button" :aria-pressed="range === 30" @click="range = 30">30 hari</button></div>
+          </div>
+          <div class="chart" :class="'r' + range" aria-hidden="true">
+            <div class="chart-grid"><template x-for="g in chart.grid" :key="g"><div class="gl" :style="`bottom:${g / chart.max * 100}%`"><span class="num" x-text="g ? short(g) : '0'"></span></div></template></div>
+            <div class="chart-bars"><template x-for="b in chart.bars" :key="b.key"><div class="col" :style="`--h:${b.h}%`">
+              <div class="bar" :class="b.today && 'is-today'" :style="`height:${b.h}%`"></div>
+              <div class="tip"><b x-text="b.label"></b><span class="num" x-text="rp(b.total)"></span><span x-text="b.count + ' pesanan'"></span></div>
+              <span class="tick"><span class="l" x-text="b.tick"></span><span class="s" x-text="b.short"></span></span></div></template></div>
+          </div>
+          <p class="muted text-sm mt-3">Tidak termasuk pesanan yang dibatalkan. Batang hari ini masih berjalan.</p>
+          <table class="sr-only"><caption>Penjualan harian</caption><thead><tr><th>Tanggal</th><th>Penjualan</th><th>Pesanan</th></tr></thead><tbody><template x-for="b in chart.bars" :key="b.key"><tr><td x-text="b.label"></td><td x-text="rp(b.total)"></td><td x-text="b.count"></td></tr></template></tbody></table>
+        </section>
+
+        <section class="card" aria-labelledby="best-title">
+          <div class="card-head"><h2 id="best-title" class="h3">Terlaris 30 hari</h2></div>
+          <ol class="rank">
+            <template x-for="(p, i) in bestSellers" :key="p.id"><li>
+              <span class="rank-no num" x-text="i + 1"></span><img :src="p.image" alt="" class="thumb" width="44" height="44">
+              <span class="min-w-0 flex-1"><span class="block truncate font-medium" x-text="p.name"></span><span class="muted text-sm num" x-text="p.qty + ' terjual · ' + short(p.total)"></span></span></li></template>
+          </ol>
+          <p class="empty" x-show="!bestSellers.length">Belum ada penjualan dalam 30 hari terakhir.</p>
+        </section>
+      </div>
+
+      <div class="dash-grid">
+        <section class="card" aria-labelledby="recent-title">
+          <div class="card-head"><h2 id="recent-title" class="h3">Pesanan terbaru</h2><a class="link-more" href="#pesanan" @click="tab = 'semua'">Semua pesanan<svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-right"></use></svg></a></div>
+          <ul class="mini-orders">
+            <template x-for="o in visible.slice(0, 5)" :key="o.no"><li><button type="button" class="mini-order" @click="openOrder(o.no)">
+              <span class="min-w-0 flex-1"><span class="block font-semibold truncate" x-text="o.pelanggan.nama"></span><span class="muted text-sm num" x-text="o.no + ' · ' + when(o.tanggal)"></span></span>
+              <span class="text-right"><span class="block price font-semibold" x-text="rp(o.total)"></span><span class="pill-st" :class="'st-' + o.status" x-text="STATUS[o.status].short"></span></span></button></li></template>
+          </ul>
+          <p class="empty" x-show="!visible.length">Belum ada pesanan.</p>
+        </section>
+
+        <section class="card" aria-labelledby="low-title">
+          <div class="card-head"><h2 id="low-title" class="h3">Stok menipis</h2><a class="link-more" href="#produk" @click="plow = true; pcat = ''; pq = ''">Kelola stok<svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-right"></use></svg></a></div>
+          <ul class="rank">
+            <template x-for="p in lowStock" :key="p.id"><li>
+              <img :src="p.image" alt="" class="thumb" width="44" height="44">
+              <span class="min-w-0 flex-1"><span class="block truncate font-medium" x-text="p.name"></span><span class="muted text-sm" x-text="p.brand"></span></span>
+              <span class="stock-pill num" :class="p.stock === 0 ? 'out' : 'low'" x-text="p.stock === 0 ? 'Habis' : 'Sisa ' + p.stock"></span></li></template>
+          </ul>
+          <p class="empty" x-show="!lowStock.length">Semua stok aman.</p>
+        </section>
+      </div>
+    </div>
+
+    <!-- ======================================== Pesanan -->
+    <div x-show="view === 'pesanan'">
+      <div class="tabs" role="tablist" aria-label="Status pesanan">
+        <template x-for="t in TABS" :key="t.id"><button type="button" role="tab" :aria-selected="tab === t.id" @click="tab = t.id"><span x-text="t.label"></span><span class="num tab-count" x-text="count(t.id)"></span></button></template>
+      </div>
+      <div class="toolbar">
+        <label class="search"><span class="sr-only">Cari pesanan</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-search"></use></svg><input type="search" x-model.debounce.150ms="q" placeholder="Cari nomor pesanan, nama, atau nomor HP" autocomplete="off"></label>
+        <p class="muted num" aria-live="polite" x-text="filtered.length + ' pesanan'"></p>
+      </div>
+
+      <div class="card list-card">
+        <div class="orow orow-head" aria-hidden="true"><span>Pesanan</span><span>Pelanggan</span><span>Item</span><span>Pembayaran</span><span class="text-right">Total</span><span>Status</span></div>
+        <ul>
+          <template x-for="o in filtered.slice(0, limit)" :key="o.no"><li><button type="button" class="orow" @click="openOrder(o.no)" :aria-label="'Pesanan ' + o.no + ' dari ' + o.pelanggan.nama + ', ' + STATUS[o.status].label">
+            <span class="o-no"><span class="block font-semibold num" x-text="o.no"></span><span class="muted text-sm" x-text="when(o.tanggal)"></span></span>
+            <span class="o-cust min-w-0"><span class="block truncate" x-text="o.pelanggan.nama"></span><span class="muted text-sm truncate block" x-text="o.pelanggan.kota"></span></span>
+            <span class="o-items"><span class="thumbs"><template x-for="i in o.items.slice(0, 3)" :key="i.id"><img :src="thumb(i)" alt="" width="34" height="34"></template></span><span class="muted text-sm num" x-text="itemCount(o) + ' botol'"></span></span>
+            <span class="o-pay muted text-sm" x-text="o.pembayaran.name"></span>
+            <span class="o-total price font-semibold text-right" x-text="rp(o.total)"></span>
+            <span class="o-st"><span class="pill-st" :class="'st-' + o.status" x-text="STATUS[o.status].short"></span></span>
+          </button></li></template>
+        </ul>
+        <div class="empty-big" x-show="!filtered.length"><svg class="icon icon-empty" aria-hidden="true"><use href="#i-clipboard"></use></svg><p class="h3" x-text="q ? 'Tidak ada pesanan yang cocok' : 'Belum ada pesanan di tab ini'"></p><p class="muted" x-text="q ? 'Coba nomor pesanan atau nama lain.' : 'Pesanan baru dari toko akan muncul di sini.'"></p></div>
+        <div class="more" x-show="filtered.length > limit"><button type="button" class="btn btn-outline" @click="limit += 20">Tampilkan lebih banyak</button></div>
+      </div>
+    </div>
+
+    <!-- ======================================== Produk -->
+    <div x-show="view === 'produk'">
+      <p class="local-note"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-info"></use></svg>Perubahan produk berlaku di browser ini (mode demo). Buka toko di browser yang sama untuk melihat hasilnya.</p>
+      <div class="toolbar">
+        <label class="search"><span class="sr-only">Cari produk</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-search"></use></svg><input type="search" x-model.debounce.150ms="pq" placeholder="Cari nama atau brand" autocomplete="off"></label>
+        <label class="select"><span class="sr-only">Kategori</span><select x-model="pcat"><option value="">Semua kategori</option><template x-for="c in CATS" :key="c.id"><option :value="c.id" x-text="c.name"></option></template></select></label>
+        <button type="button" class="chip" :aria-pressed="plow" @click="plow = !plow"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-alert"></use></svg>Stok menipis</button>
+        <p class="muted num ml-auto" aria-live="polite" x-text="shownItems.length + ' produk'"></p>
+      </div>
+
+      <div class="card list-card">
+        <div class="prow prow-head" aria-hidden="true"><span>Produk</span><span>Kategori</span><span class="text-right">Harga</span><span class="text-right">Stok</span><span></span></div>
+        <ul>
+          <template x-for="p in shownItems" :key="p.id"><li class="prow">
+            <button type="button" class="p-main" @click="editProduct(p)" :aria-label="'Edit ' + p.name"><img :src="p.image" alt="" class="thumb" width="52" height="52"><span class="min-w-0"><span class="block font-medium leading-snug p-name" x-text="p.name"></span><span class="muted text-sm"><span x-text="p.brand"></span><span x-show="p.mine" class="tag-new">Tambahan</span></span></span></button>
+            <span class="p-cat text-[15px]"><span class="block" x-text="catName(p.category)"></span><span class="muted text-sm" x-text="subName(p.category, p.subcategory)"></span></span>
+            <span class="p-price text-right price"><s class="muted text-sm block" x-show="p.salePrice" x-text="rp(p.price)"></s><span class="font-semibold" :class="p.salePrice && 'text-save'" x-text="rp(p.salePrice || p.price)"></span></span>
+            <span class="p-stock text-right"><span class="num font-semibold" x-text="p.stock"></span><span class="stock-pill" :class="p.stock === 0 ? 'out' : 'low'" x-show="stockLabel(p)" x-text="stockLabel(p)"></span></span>
+            <span class="p-act"><button type="button" class="icon-btn" :aria-label="'Edit ' + p.name" @click="editProduct(p)"><svg class="icon" aria-hidden="true"><use href="#i-pencil"></use></svg></button><button type="button" class="icon-btn danger" :aria-label="'Hapus ' + p.name" @click="deleteProduct(p)"><svg class="icon" aria-hidden="true"><use href="#i-trash-2"></use></svg></button></span>
+          </li></template>
+        </ul>
+        <div class="empty-big" x-show="!shownItems.length"><svg class="icon icon-empty" aria-hidden="true"><use href="#i-bottle-wine"></use></svg><p class="h3">Tidak ada produk yang cocok</p><p class="muted">Ubah kata kunci atau filter kategori.</p><button type="button" class="btn btn-outline mt-2" @click="pq = ''; pcat = ''; plow = false">Hapus filter</button></div>
+      </div>
+    </div>
+
+    <!-- ======================================== Pengaturan -->
+    <div x-show="view === 'pengaturan'" class="settings">
+      <p class="local-note"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-info"></use></svg>Perubahan pengaturan berlaku di browser ini (mode demo).</p>
+      <form class="card" novalidate @submit.prevent="saveConfig('promo')">
+        <h2 class="h3">Kode promo</h2><p class="muted mt-1">Pelanggan memasukkan kode ini di halaman keranjang.</p>
+        <div class="form-row mt-5"><label class="field"><span>Kode</span><input class="input uppercase" x-model="promo.code" maxlength="20" autocomplete="off"></label>
+          <label class="field"><span>Diskon (%)</span><input class="input" type="number" min="1" max="90" inputmode="numeric" x-model="promo.percent"></label></div>
+        <p class="error" role="alert" x-show="promo.err" x-text="promo.err"></p>
+        <button class="btn btn-primary mt-5">Simpan Promo</button>
+      </form>
+
+      <form class="card" novalidate @submit.prevent="saveConfig('ship')">
+        <h2 class="h3">Ongkos kirim</h2><p class="muted mt-1">Tampil di halaman produk dan checkout.</p>
+        <div class="mt-4 grid gap-4"><template x-for="s in TWR.C.shipping" :key="s.id"><label class="ship-row"><span class="min-w-0"><span class="block font-semibold" x-text="s.name + ' (' + s.courier + ')'"></span><span class="muted text-sm" x-text="s.eta"></span></span>
+          <span class="money"><span aria-hidden="true">Rp</span><input class="input num" type="number" min="0" step="1000" inputmode="numeric" x-model="ship[s.id]" :aria-label="'Ongkir ' + s.name"></span></label></template></div>
+        <p class="error" role="alert" x-show="shipErr" x-text="shipErr"></p>
+        <button class="btn btn-primary mt-5">Simpan Ongkir</button>
+      </form>
+
+      <section class="card">
+        <h2 class="h3">Info toko</h2><p class="muted mt-1">Diatur oleh developer di versi ini. Di versi penuh bisa diubah dari sini.</p>
+        <dl class="info mt-4">
+          <div><dt>Nama toko</dt><dd x-text="TWR.C.name"></dd></div>
+          <div><dt>WhatsApp</dt><dd x-text="TWR.C.whatsappLabel"></dd></div>
+          <div><dt>Email</dt><dd x-text="TWR.C.email"></dd></div>
+          <div><dt>Alamat</dt><dd x-text="TWR.C.alamat + ', ' + TWR.C.kota"></dd></div>
+          <div><dt>Jam buka</dt><dd x-text="TWR.C.jam"></dd></div>
+        </dl>
+      </section>
+
+      <section class="card">
+        <h2 class="h3">Data demo</h2><p class="muted mt-1">Kembalikan pesanan, produk, dan pengaturan ke kondisi awal. Berguna sebelum presentasi.</p>
+        <button type="button" class="btn btn-danger mt-5" @click="resetDemo()"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-rotate-ccw"></use></svg>Reset Data Demo</button>
+      </section>
+    </div>
+  </main>
+
+  <nav class="anav" aria-label="Navigasi admin"><ul>
+    <li><a href="#ringkasan" :aria-current="view === 'ringkasan' && 'page'"><svg class="icon" aria-hidden="true"><use href="#i-chart-column"></use></svg>Ringkasan</a></li>
+    <li><a href="#pesanan" :aria-current="view === 'pesanan' && 'page'"><span class="relative"><svg class="icon" aria-hidden="true"><use href="#i-clipboard"></use></svg><span class="dot num" x-show="todo" x-text="todo"></span></span>Pesanan</a></li>
+    <li><a href="#produk" :aria-current="view === 'produk' && 'page'"><svg class="icon" aria-hidden="true"><use href="#i-bottle-wine"></use></svg>Produk</a></li>
+    <li><a href="#pengaturan" :aria-current="view === 'pengaturan' && 'page'"><svg class="icon" aria-hidden="true"><use href="#i-sliders-horizontal"></use></svg>Pengaturan</a></li>
+  </ul></nav>
+</div>
+
+<!-- ============================================================ Panel detail pesanan -->
+<div class="scrim" x-cloak x-show="cur || form" x-transition:enter="t" x-transition:enter-start="faded" x-transition:leave="t-out" x-transition:leave-end="faded" @click="cur = null; form = null"></div>
+
+<aside class="drawer drawer-right drawer-wide" x-cloak x-show="cur" x-trap.noscroll="cur && !ask" @keydown.escape="!ask && closeOrder()" x-transition:enter="t" x-transition:enter-start="from-right" x-transition:leave="t-out" x-transition:leave-end="from-right" role="dialog" aria-modal="true" aria-labelledby="od-title">
+  <template x-if="cur"><div class="contents">
+    <div class="drawer-head"><button type="button" class="icon-btn" aria-label="Tutup" @click="closeOrder()"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-x"></use></svg></button>
+      <div class="min-w-0 flex-1"><p id="od-title" class="h3 num" x-text="cur.no"></p><p class="muted text-sm" x-text="full(cur.tanggal)"></p></div><span class="pill-st" :class="'st-' + cur.status" x-text="STATUS[cur.status].label"></span></div>
+    <div class="drawer-body od">
+      <ol class="flow" x-show="cur.status !== 'batal'" aria-label="Tahap pesanan">
+        <template x-for="(s, i) in FLOW" :key="s"><li :class="{ done: FLOW.indexOf(cur.status) >= i, now: cur.status === s }"><span class="mark"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"></use></svg></span><span class="lbl" x-text="STATUS[s].short"></span><span class="tm num" x-text="stepTime(cur, s)"></span></li></template>
+      </ol>
+      <p class="cancelled" x-show="cur.status === 'batal'"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg><span>Pesanan dibatalkan <span x-text="stepTime(cur, 'batal')"></span></span></p>
+
+      <div class="actions" x-show="STATUS[cur.status].next">
+        <label class="field" x-show="STATUS[cur.status].next === 'dikirim'"><span x-text="cur.pengiriman.id === 'reguler' ? 'Nomor resi ' + cur.pengiriman.courier : 'Kode booking ' + cur.pengiriman.courier"></span><input class="input uppercase" x-ref="resi" name="resi" x-model="resi" :aria-invalid="!!resiErr" @input="resiErr = ''" :placeholder="cur.pengiriman.id === 'reguler' ? 'Contoh: CGK1234567890' : 'Contoh: GK-4821A'" autocomplete="off" @keydown.enter.prevent="advance()"><span class="error" x-show="resiErr" x-text="resiErr"></span></label>
+        <button type="button" class="btn btn-primary w-full" @click="advance()" x-text="STATUS[cur.status].action"></button>
+      </div>
+      <div class="actions-2">
+        <a class="btn btn-wa" :href="waLink(cur)" target="_blank" rel="noopener"><svg class="icon icon-wa icon-sm" aria-hidden="true"><use href="#i-whatsapp"></use></svg>Chat via WhatsApp</a>
+        <button type="button" class="btn btn-white bordered" @click="printInvoice()"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-printer"></use></svg>Cetak Invoice</button>
+      </div>
+
+      <section class="od-sec"><h3>Pelanggan</h3>
+        <p class="font-semibold" x-text="cur.pelanggan.nama"></p>
+        <p><a class="link num" :href="'tel:' + cur.pelanggan.hp" x-text="cur.pelanggan.hp"></a><span class="muted" x-show="cur.pelanggan.email"> · </span><span class="muted" x-text="cur.pelanggan.email"></span></p>
+        <p class="mt-2" x-text="cur.pelanggan.alamat"></p><p x-text="cur.pelanggan.kota + (cur.pelanggan.kodepos ? ' ' + cur.pelanggan.kodepos : '')"></p>
+        <p class="note" x-show="cur.catatan"><b>Catatan:</b> <span x-text="cur.catatan"></span></p>
+      </section>
+
+      <section class="od-sec"><h3 x-text="'Item (' + itemCount(cur) + ')'"></h3>
+        <ul class="od-items"><template x-for="i in cur.items" :key="i.id + i.volume"><li><img :src="thumb(i)" alt="" class="thumb" width="48" height="48"><span class="min-w-0 flex-1"><span class="block leading-snug" x-text="i.name"></span><span class="muted text-sm num" x-text="i.volume + ' × ' + i.qty"></span></span><span class="price num" x-text="rp(i.total)"></span></li></template></ul>
+        <dl class="totals mt-3"><div><dt>Subtotal</dt><dd class="price" x-text="rp(cur.subtotal)"></dd></div><div x-show="cur.diskon"><dt>Diskon</dt><dd class="price" x-text="'- ' + rp(cur.diskon)"></dd></div><div><dt x-text="'Ongkir ' + cur.pengiriman.name"></dt><dd class="price" x-text="rp(cur.ongkir)"></dd></div><div class="grand"><dt>Total</dt><dd class="price" x-text="rp(cur.total)"></dd></div></dl>
+      </section>
+
+      <section class="od-sec od-two">
+        <div><h3>Pembayaran</h3><p x-text="cur.pembayaran.name"></p><p class="muted text-sm" x-text="cur.status === 'menunggu' ? 'Belum dibayar' : cur.status === 'batal' ? 'Dibatalkan' : 'Lunas'"></p></div>
+        <div><h3>Pengiriman</h3><p x-text="cur.pengiriman.name + ' (' + cur.pengiriman.courier + ')'"></p><p class="muted text-sm" x-text="cur.resi ? 'Resi ' + cur.resi : cur.pengiriman.eta"></p></div>
+      </section>
+
+      <section class="od-sec"><h3>Riwayat</h3>
+        <ol class="history"><template x-for="(h, i) in [...cur.riwayat].reverse()" :key="i"><li><span class="font-medium" x-text="STATUS[h.status].label"></span><span class="muted text-sm num" x-text="full(h.waktu)"></span></li></template></ol>
+      </section>
+
+      <button type="button" class="link-danger" x-show="['menunggu', 'dibayar', 'dikemas'].includes(cur.status)" @click="cancelOrder()">Batalkan pesanan</button>
+    </div>
+  </div></template>
+</aside>
+
+<!-- ============================================================ Form produk -->
+<aside class="drawer drawer-right drawer-wide" x-cloak x-show="form" x-trap.noscroll="form && !ask" @keydown.escape="!ask && (form = null)" x-transition:enter="t" x-transition:enter-start="from-right" x-transition:leave="t-out" x-transition:leave-end="from-right" role="dialog" aria-modal="true" aria-labelledby="pf-title">
+  <template x-if="form"><form class="contents" novalidate @submit.prevent="saveProduct()">
+    <div class="drawer-head"><button type="button" class="icon-btn" aria-label="Tutup" @click="form = null"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-x"></use></svg></button>
+      <p id="pf-title" class="h3 flex-1" x-text="form.id ? 'Edit produk' : 'Tambah produk'"></p>
+      <button type="button" class="link font-semibold min-h-[44px] px-2" x-show="!form.id" @click="fillSample()">Isi data contoh (demo)</button></div>
+    <div class="drawer-body pf">
+      <div class="photo">
+        <img :src="form.image" alt="Foto produk" class="thumb" width="120" height="120">
+        <div class="grid gap-2 content-center">
+          <label class="btn btn-outline upload" :class="busy && 'is-busy'"><input type="file" accept="image/*" class="sr-only" @change="pickImage($event)"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-upload"></use></svg><span x-text="busy ? 'Memproses foto...' : 'Upload foto'"></span></label>
+          <button type="button" class="link text-[15px] text-left min-h-[36px]" x-show="form.image !== DEFAULT_IMG" @click="form.image = DEFAULT_IMG">Pakai gambar botol default</button>
+          <p class="muted text-sm">JPG, PNG, atau foto dari kamera HP. Dikecilkan otomatis.</p>
+          <p class="error" x-show="err.image" x-text="err.image"></p>
+        </div>
+      </div>
+
+      <label class="field"><span>Nama produk</span><input class="input" name="pf-name" x-model="form.name" :aria-invalid="!!err.name" placeholder="Contoh: Glenfiddich 12 Years"><span class="error" x-show="err.name" x-text="err.name"></span></label>
+      <div class="form-row">
+        <label class="field"><span>Brand</span><input class="input" name="pf-brand" list="brand-list" x-model="form.brand" :aria-invalid="!!err.brand" autocomplete="off"><span class="error" x-show="err.brand" x-text="err.brand"></span></label>
+        <label class="field"><span>Kategori</span><select class="input" :value="form.category" @change="setCategory($event.target.value)"><template x-for="c in CATS" :key="c.id"><option :value="c.id" x-text="c.name" :selected="c.id === form.category"></option></template></select></label>
+      </div>
+      <datalist id="brand-list"><template x-for="b in brands" :key="b"><option :value="b"></option></template></datalist>
+      <div class="form-row">
+        <label class="field"><span>Sub kategori</span><select class="input" x-model="form.subcategory"><template x-for="s in subsOf(form.category)" :key="s.id"><option :value="s.id" x-text="s.name" :selected="s.id === form.subcategory"></option></template></select></label>
+        <label class="field"><span>Ukuran</span><input class="input" x-model="form.volume" placeholder="700ml"></label>
+      </div>
+      <div class="form-row">
+        <label class="field"><span>Harga normal</span><span class="money"><span aria-hidden="true">Rp</span><input class="input num" name="pf-price" type="number" min="0" step="1000" inputmode="numeric" x-model="form.price" :aria-invalid="!!err.price"></span><span class="hint num" x-show="form.price > 0" x-text="rp(form.price)"></span><span class="error" x-show="err.price" x-text="err.price"></span></label>
+        <label class="field"><span>Stok</span><input class="input num" name="pf-stock" type="number" min="0" step="1" inputmode="numeric" x-model="form.stock" :aria-invalid="!!err.stock"><span class="hint" x-show="form.stock !== '' && +form.stock === 0">Tampil sebagai "Stok Habis" di toko</span><span class="error" x-show="err.stock" x-text="err.stock"></span></label>
+      </div>
+      <p class="hint -mt-2" x-show="form.sizes">Produk ini punya beberapa ukuran. Harga yang diubah berlaku untuk ukuran <span x-text="form.volume"></span>.</p>
+      <label class="field"><span>Deskripsi</span><textarea class="input" name="pf-description" rows="4" x-model="form.description" :aria-invalid="!!err.description" placeholder="Karakter rasa, asal, dan cocok untuk siapa"></textarea><span class="error" x-show="err.description" x-text="err.description"></span></label>
+
+      <details class="more" x-ref="more">
+        <summary>Detail lainnya<span class="muted text-sm font-medium">harga promo, label, asal, catatan rasa</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-down"></use></svg></summary>
+        <div class="grid gap-5 pt-4">
+          <label class="field"><span>Harga promo (opsional)</span><span class="money"><span aria-hidden="true">Rp</span><input class="input num" name="pf-salePrice" type="number" min="0" step="1000" inputmode="numeric" x-model="form.salePrice" :aria-invalid="!!err.salePrice"></span><span class="hint num" x-show="form.salePrice > 0 && form.price > 0 && +form.salePrice < +form.price" x-text="'Hemat ' + Math.round((1 - form.salePrice / form.price) * 100) + '% dari ' + rp(form.price)"></span><span class="error" x-show="err.salePrice" x-text="err.salePrice"></span></label>
+          <fieldset><legend class="field-label">Label</legend><div class="flex flex-wrap gap-2">
+            <template x-for="b in [['new', 'Baru'], ['best-seller', 'Best Seller'], ['low-stock', 'Stok Terbatas']]" :key="b[0]"><label class="chip"><input type="checkbox" class="sr-only" :value="b[0]" x-model="form.badges"><span x-text="b[1]"></span></label></template></div>
+            <p class="hint">Label "Promo" muncul otomatis kalau ada harga promo.</p></fieldset>
+          <div class="form-row">
+            <label class="field"><span>Negara</span><input class="input" list="country-list" x-model="form.country" autocomplete="off" placeholder="Scotland"></label>
+            <label class="field"><span>Region</span><input class="input" x-model="form.region" placeholder="Speyside"></label>
+          </div>
+          <datalist id="country-list"><template x-for="c in countries" :key="c"><option :value="c"></option></template></datalist>
+          <div class="form-row form-row-3">
+            <label class="field"><span>ABV (%)</span><input class="input num" name="pf-abv" type="number" min="0" max="100" step="0.1" inputmode="decimal" x-model="form.abv" :aria-invalid="!!err.abv"><span class="error" x-show="err.abv" x-text="err.abv"></span></label>
+            <label class="field"><span>Umur (tahun)</span><input class="input num" name="pf-age" type="number" min="0" max="80" inputmode="numeric" x-model="form.age" :aria-invalid="!!err.age"><span class="error" x-show="err.age" x-text="err.age"></span></label>
+            <label class="field"><span>Cask</span><input class="input" x-model="form.cask" placeholder="Sherry oak"></label>
+          </div>
+          <fieldset class="grid gap-4"><legend class="field-label">Catatan rasa</legend>
+            <label class="field"><span class="!font-medium">Aroma</span><input class="input" x-model="form.nose" placeholder="Vanila, madu, buah kering"></label>
+            <label class="field"><span class="!font-medium">Rasa</span><input class="input" x-model="form.palate"></label>
+            <label class="field"><span class="!font-medium">Finish</span><input class="input" x-model="form.finish"></label>
+          </fieldset>
+        </div>
+      </details>
+      <p class="error" role="alert" x-show="err.save" x-text="err.save"></p>
+      <button type="button" class="link-danger" x-show="form.id" @click="deleteProduct(items.find((p) => p.id === form.id))">Hapus produk ini</button>
+    </div>
+    <div class="drawer-foot pf-foot"><button type="button" class="btn btn-white bordered" @click="form = null">Batal</button><button class="btn btn-primary" :disabled="busy" x-text="form.id ? 'Simpan Perubahan' : 'Simpan Produk'"></button></div>
+  </form></template>
+</aside>
+
+<!-- ============================================================ Dialog konfirmasi -->
+<div class="ask-wrap" x-cloak x-show="ask" x-transition:enter="t" x-transition:enter-start="faded" x-transition:leave="t-out" x-transition:leave-end="faded" @keydown.escape.stop="answer(false)">
+  <div class="ask" role="alertdialog" aria-modal="true" aria-labelledby="ask-title" aria-describedby="ask-text" x-trap="ask" @click.outside="answer(false)">
+    <template x-if="ask"><div>
+      <p id="ask-title" class="h3" x-text="ask.title"></p>
+      <p id="ask-text" class="mt-2" x-text="ask.text"></p>
+      <div class="ask-btns"><button type="button" class="btn btn-white bordered" @click="answer(false)">Batal</button><button type="button" class="btn" :class="ask.danger ? 'btn-danger-solid' : 'btn-primary'" @click="answer(true)" x-text="ask.ok"></button></div>
+    </div></template>
+  </div>
+</div>
+
+<!-- ============================================================ Toast -->
+<div class="toast" x-cloak x-show="$store.ui.toast.show" x-transition:enter="t" x-transition:enter-start="toast-in" x-transition:leave="t-out" x-transition:leave-end="faded" role="status" aria-live="polite">
+  <span class="tick"><svg class="icon" aria-hidden="true"><use href="#i-circle-check"></use></svg></span><span class="flex-1" x-text="$store.ui.toast.text"></span>
+  <button type="button" class="toast-action" x-show="$store.ui.toast.action" x-text="$store.ui.toast.action?.label" @click="$store.ui.toast.action.run()"></button>
+</div>
+
+<!-- ============================================================ Invoice (hanya saat dicetak) -->
+<section class="invoice" aria-hidden="true"><template x-if="printing"><div>
+  <div class="inv-head"><img src="assets/img/logo-dark.svg?v=58169a3a" alt="" width="247" height="48"><div class="text-right"><p class="inv-title">INVOICE</p><p class="num" x-text="printing.no"></p><p x-text="full(printing.tanggal)"></p></div></div>
+  <div class="inv-two"><div><p class="inv-label">Ditagihkan kepada</p><p class="font-semibold" x-text="printing.pelanggan.nama"></p><p x-text="printing.pelanggan.hp"></p><p x-text="printing.pelanggan.alamat"></p><p x-text="printing.pelanggan.kota + ' ' + (printing.pelanggan.kodepos || '')"></p></div>
+    <div><p class="inv-label">Dari</p><p class="font-semibold" x-text="TWR.C.name"></p><p x-text="TWR.C.alamat"></p><p x-text="TWR.C.email"></p><p class="mt-2"><span x-text="printing.pembayaran.name"></span> · <span x-text="STATUS[printing.status].label"></span></p></div></div>
+  <table class="inv-table"><thead><tr><th>Produk</th><th>Ukuran</th><th class="text-right">Jumlah</th><th class="text-right">Total</th></tr></thead>
+    <tbody><template x-for="i in printing.items" :key="i.id + i.volume"><tr><td x-text="i.name"></td><td x-text="i.volume"></td><td class="text-right" x-text="i.qty"></td><td class="text-right" x-text="rp(i.total)"></td></tr></template></tbody></table>
+  <dl class="totals inv-totals"><div><dt>Subtotal</dt><dd x-text="rp(printing.subtotal)"></dd></div><div x-show="printing.diskon"><dt>Diskon</dt><dd x-text="'- ' + rp(printing.diskon)"></dd></div><div><dt x-text="'Ongkir ' + printing.pengiriman.name"></dt><dd x-text="rp(printing.ongkir)"></dd></div><div class="grand"><dt>Total</dt><dd x-text="rp(printing.total)"></dd></div></dl>
+  <p class="inv-foot">Terima kasih sudah berbelanja di The Whisky Reserve. Produk hanya untuk usia 21 tahun ke atas.</p>
+</div></template></section>
+</body>
+</html>

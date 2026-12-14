@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#A00F12">
   <link rel="icon" href="assets/img/favicon.svg?v=2a372867" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/jost-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/theme.css?v=eecf236e">
+  <link rel="stylesheet" href="assets/css/theme.css?v=a05711c0">
   <link rel="stylesheet" href="assets/css/utilities.css?v=40cff6fa">
   <script>try { if (localStorage.getItem('twr_age_ok') === 'true') document.documentElement.classList.add('age-ok') } catch (e) {}</script>
   <script src="assets/data/config.js?v=36ee5356"></script>
@@ -17,7 +17,7 @@
   <script src="assets/data/products.js?v=5ea17688"></script>
   <script src="assets/data/guides.js?v=a56256ee"></script>
   <script src="assets/js/icons.js?v=7b3dee6d"></script>
-  <script src="assets/js/app.js?v=009d6709"></script>
+  <script src="assets/js/app.js?v=7876cc50"></script>
   <script src="assets/js/components.js?v=09946c0e"></script>
   <script defer blocking="render" src="assets/vendor/alpine-focus-3.14.9.min.js"></script>
   <script defer blocking="render" src="assets/vendor/alpine-3.14.9.min.js"></script>
@@ -49,8 +49,8 @@
 
     <aside class="summary lg:sticky lg:top-[150px]" aria-labelledby="ringkasan" x-data="{ code: '', error: '' }">
       <h2 id="ringkasan" class="h3">Ringkasan</h2>
-      <form class="mt-5" @submit.prevent="error = $store.cart.applyCode(code) ? '' : 'Kode tidak dikenali. Coba WHISKY10 untuk demo ini.'; if (!error) { code = ''; $store.ui.notify('Kode promo terpasang') }" x-show="!$store.cart.code">
-        <label class="field-label" for="promo">Kode promo</label><div class="flex gap-2"><input id="promo" class="input uppercase placeholder:normal-case" x-model="code" :aria-invalid="!!error" placeholder="WHISKY10" autocomplete="off" required><button class="btn btn-outline">Terapkan</button></div>
+      <form class="mt-5" @submit.prevent="error = $store.cart.applyCode(code) ? '' : 'Kode tidak dikenali. Coba ' + TWR.C.promoCode.code + ' untuk demo ini.'; if (!error) { code = ''; $store.ui.notify('Kode promo terpasang') }" x-show="!$store.cart.code">
+        <label class="field-label" for="promo">Kode promo</label><div class="flex gap-2"><input id="promo" class="input uppercase placeholder:normal-case" x-model="code" :aria-invalid="!!error" :placeholder="TWR.C.promoCode.code" placeholder="WHISKY10" autocomplete="off" required><button class="btn btn-outline">Terapkan</button></div>
         <p class="error" role="alert" x-show="error" x-text="error"></p></form>
       <div x-show="$store.cart.code" class="mt-5 flex items-center justify-between gap-3 min-h-[48px] border border-line rounded pl-4"><span class="flex items-center gap-2"><svg class="icon text-brand" aria-hidden="true"><use href="#i-ticket-percent"></use></svg><span x-text="$store.cart.code"></span></span><button type="button" class="icon-btn muted" aria-label="Lepas kode promo" @click="$store.cart.removeCode()"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-x"></use></svg></button></div>
       <dl class="totals mt-6"><div><dt>Subtotal</dt><dd class="price" x-text="TWR.rp($store.cart.subtotal)"></dd></div><div x-show="$store.cart.discount"><dt>Diskon</dt><dd class="price" x-text="'- ' + TWR.rp($store.cart.discount)"></dd></div><div><dt>Ongkir</dt><dd class="muted">Dihitung di checkout</dd></div><div class="grand"><dt>Total</dt><dd class="price" x-text="TWR.rp($store.cart.total)"></dd></div></dl>

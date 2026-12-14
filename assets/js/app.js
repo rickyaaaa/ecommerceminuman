@@ -5,6 +5,7 @@
 (() => {
   const C = window.TWR_CONFIG;
   const P = window.TWR_PRODUCTS;
+  adminOverride(C, P);
   const byId = new Map(P.map((p) => [p.id, p]));
 
   const store = {
@@ -41,11 +42,12 @@
   }
 
   const alcohol = (p) => !['mixers', 'glassware'].includes(p.category);
+  const soldOut = (p) => !!p && p.stock === 0; // stok hanya ada kalau diubah dari dashboard admin
 
   /* Kartu produk: dipakai di semua halaman */
   function card(p) {
     const price = finalPrice(p);
-    const tag = p.badges.includes('low-stock') ? ['low-stock', BADGE['low-stock']] : p.badges.includes('new') ? ['new', BADGE.new] : null;
+    const tag = soldOut(p) ? ['soldout', 'Stok Habis'] : p.badges.includes('low-stock') ? ['low-stock', BADGE['low-stock']] : p.badges.includes('new') ? ['new', BADGE.new] : null;
     return `<article class="pcard">
       <div class="pcard-media"><img src="${p.image}" alt="" width="730" height="730" loading="lazy" decoding="async">
         ${tag ? `<div class="badges"><span class="badge badge-${tag[0]}">${tag[1]}</span></div>` : ''}
@@ -55,7 +57,7 @@
       <p class="price">${p.salePrice ? `<s class="price-old"><span class="sr-only">Harga normal </span>${rp(p.price)}</s>` : ''}<span class="price-now ${p.salePrice ? 'is-sale' : ''}">${rp(price)}</span></p>
       <div class="pcard-actions">
         <button type="button" class="icon-btn qv" @click="$store.ui.quickView('${p.id}')" aria-label="Lihat cepat ${esc(p.name)}">${icon('search')}</button>
-        <button type="button" class="icon-btn add" @click="$store.cart.add('${p.id}')" aria-label="Tambah ${esc(p.name)} ke keranjang">${icon('cart-plus')}</button>
+        <button type="button" class="icon-btn add" @click="$store.cart.add('${p.id}')" aria-label="Tambah ${esc(p.name)} ke keranjang"${soldOut(p) ? ' disabled' : ''}>${icon('cart-plus')}</button>
       </div>
     </article>`;
   }
@@ -71,7 +73,7 @@
   const banners = (cls, list) => `<div class="banners ${cls} rail-wrap" x-data="rail"><div class="rail bleed" x-ref="rail" @scroll.passive.throttle.100ms="update()" @resize.window.debounce="update()">${list.map(banner).join('')}</div>${arrows}</div>`;
 
   window.TWR = {
-    C, P, store, esc, icon, rp, param, sizeOf, finalPrice, percent, spec, badges, wa, search, card, rail, banners, arrows, alcohol,
+    C, P, store, esc, icon, rp, param, sizeOf, finalPrice, percent, spec, badges, wa, search, card, rail, banners, arrows, alcohol, soldOut,
     put: (html) => document.currentScript.insertAdjacentHTML('beforebegin', html), // tulis HTML di posisi <script> yang memanggil
     get: (id) => byId.get(id),
     pick: (ids) => ids.map((id) => byId.get(id)).filter(Boolean),
@@ -138,6 +140,7 @@
       add(id, qty = 1, volume = null, quiet = false) {
         const p = byId.get(id);
         if (!p) return;
+        if (soldOut(p)) { Alpine.store('ui').notify('Stok produk ini sedang habis'); return; }
         const vol = volume || p.volume;
         const found = this.items.find((i) => i.id === id && i.volume === vol);
         if (found) found.qty = Math.min(99, found.qty + qty); else this.items.push({ id, volume: vol, qty });
@@ -195,7 +198,7 @@
 
     /* Tab lain mengubah keranjang: ikut sinkron */
     window.addEventListener('storage', (e) => {
-      if (e.key === 'twr_cart') Alpine.store('cart').items = store.get('cart', []);
+      if (e.key === 'twr_cart') Alpine.store('cart').items = store.get('cart', []).filter((i) => byId.has(i.id));
       if (e.key === 'twr_wish') Alpine.store('wish').ids = store.get('wish', []);
     });
 
@@ -220,6 +223,76 @@
   window.addEventListener('pageshow', (e) => {
     if (!e.persisted || !window.Alpine) return;
     Alpine.store('ui').close();
-    Alpine.store('cart').items = store.get('cart', []);
+    Alpine.store('cart').items = store.get('cart', []).filter((i) => byId.has(i.id));
   });
+
+  /* ------------------------------------------------------------------------
+     Perubahan dari dashboard admin (admin.html, prototype).
+     Disimpan di localStorage browser ini, lalu ditimpakan ke katalog & config
+     sebelum halaman dirender. localStorage kosong = toko persis seperti data asli.
+     ------------------------------------------------------------------------ */
+  function adminOverride(config, list) {
+    const read = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? v : null; } catch (e) { return null; } };
+    const num = (v) => (typeof v === 'number' && isFinite(v) && v >= 0 ? v : undefined);
+    const str = (v, max = 400) => (typeof v === 'string' ? v.slice(0, max) : undefined);
+    const cats = window.TWR_CATEGORIES || [];
+    const BADGES = ['new', 'low-stock', 'best-seller'];
+
+    // Hanya field yang dikenal, dengan tipe yang benar
+    const fields = (src) => {
+      const out = {};
+      const set = (k, v) => { if (v !== undefined) out[k] = v; };
+      ['name', 'brand', 'region', 'country', 'volume', 'cask'].forEach((k) => set(k, str(src[k], 160)));
+      set('description', str(src.description, 2000));
+      set('image', typeof src.image === 'string' && /^(assets\/|data:image\/)/.test(src.image) ? src.image : undefined);
+      ['price', 'stock'].forEach((k) => set(k, num(src[k])));
+      ['age', 'abv'].forEach((k) => set(k, src[k] === null ? null : num(src[k])));
+      if ('salePrice' in src) out.salePrice = num(src.salePrice) || null;
+      if (Array.isArray(src.badges)) out.badges = src.badges.filter((b) => BADGES.includes(b));
+      if (src.tasting && typeof src.tasting === 'object') {
+        const t = { nose: str(src.tasting.nose, 200) || '', palate: str(src.tasting.palate, 200) || '', finish: str(src.tasting.finish, 200) || '' };
+        out.tasting = t.nose || t.palate || t.finish ? t : null;
+      }
+      const cat = cats.find((c) => c.id === src.category);
+      if (cat) { out.category = cat.id; out.subcategory = cat.subs.some((s) => s.id === src.subcategory) ? src.subcategory : cat.subs[0].id; }
+      ['name', 'brand', 'country', 'volume'].forEach((k) => { if (out[k] === '') delete out[k]; });
+      return out;
+    };
+    // Badge promo mengikuti harga promo; harga ukuran utama ikut berubah
+    const tidy = (p) => {
+      if (p.salePrice && !(p.salePrice < p.price)) p.salePrice = null;
+      p.badges = (p.badges || []).filter((b) => b !== 'sale').concat(p.salePrice ? ['sale'] : []);
+      if (p.sizes) { const s = p.sizes.find((x) => x.volume === p.volume); if (s) { s.price = p.price; s.salePrice = p.salePrice; } }
+    };
+
+    const data = read('twr_admin_products');
+    if (data) {
+      const deleted = Array.isArray(data.deleted) ? data.deleted : [];
+      for (let i = list.length - 1; i >= 0; i--) if (deleted.includes(list[i].id)) list.splice(i, 1);
+      const edits = data.edits && typeof data.edits === 'object' ? data.edits : {};
+      list.forEach((p) => { if (edits[p.id]) { Object.assign(p, fields(edits[p.id])); tidy(p); } });
+      const top = Math.max(0, ...list.map((p) => p.added || 0));
+      (Array.isArray(data.added) ? data.added : []).forEach((raw, i) => {
+        if (!raw || !/^[a-z0-9-]{2,80}$/.test(raw.id) || list.some((p) => p.id === raw.id)) return;
+        const f = fields(raw);
+        if (!f.name || !f.category || typeof f.price !== 'number') return;
+        const p = {
+          id: raw.id, brand: 'Lainnya', region: '', country: 'Lainnya', age: null, abv: null, volume: '700ml', salePrice: null, badges: [],
+          popularity: 50, added: top + 1 + i, cask: '', tasting: null, description: '', image: 'assets/img/products/default.svg?v=07cfa129', ...f,
+        };
+        if (!p.country) p.country = 'Lainnya';
+        if (!p.volume) p.volume = '700ml';
+        if (!p.brand) p.brand = 'Lainnya';
+        tidy(p);
+        list.push(p);
+      });
+    }
+
+    const cfg = read('twr_admin_config');
+    if (cfg) {
+      const pc = cfg.promoCode;
+      if (pc && /^[A-Z0-9]{3,20}$/.test(pc.code) && num(pc.percent) && pc.percent <= 90) config.promoCode = { code: pc.code, percent: pc.percent };
+      if (cfg.shipping && typeof cfg.shipping === 'object') config.shipping.forEach((s) => { const v = num(cfg.shipping[s.id]); if (v !== undefined) s.price = v; });
+    }
+  }
 })();

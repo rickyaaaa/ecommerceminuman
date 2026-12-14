@@ -16,7 +16,7 @@
   <meta name="theme-color" content="#A00F12">
   <link rel="icon" href="assets/img/favicon.svg?v=2a372867" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/jost-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/theme.css?v=eecf236e">
+  <link rel="stylesheet" href="assets/css/theme.css?v=a05711c0">
   <link rel="stylesheet" href="assets/css/utilities.css?v=40cff6fa">
   <script>try { if (localStorage.getItem('twr_age_ok') === 'true') document.documentElement.classList.add('age-ok') } catch (e) {}</script>
   <script src="assets/data/config.js?v=36ee5356"></script>
@@ -24,7 +24,7 @@
   <script src="assets/data/products.js?v=5ea17688"></script>
   <script src="assets/data/guides.js?v=a56256ee"></script>
   <script src="assets/js/icons.js?v=7b3dee6d"></script>
-  <script src="assets/js/app.js?v=009d6709"></script>
+  <script src="assets/js/app.js?v=7876cc50"></script>
   <script src="assets/js/components.js?v=09946c0e"></script>
   <script defer blocking="render" src="assets/vendor/alpine-focus-3.14.9.min.js"></script>
   <script defer blocking="render" src="assets/vendor/alpine-3.14.9.min.js"></script>
@@ -40,7 +40,7 @@
     <div class="wrap pt-6 lg:pt-10 grid lg:grid-cols-[minmax(0,635fr)_minmax(0,665fr)] gap-7 lg:gap-[90px] items-start lg:pl-[66px]">
       <div class="gallery">
         <div class="gallery-main" :class="zoom && 'is-zoom'" @click="zoom = !zoom" @mousemove="zoom && aim($event)" @mouseleave="zoom = false" @keydown.escape="zoom = false">
-          <div class="badges"><template x-if="p.badges.includes('low-stock')"><span class="badge">Stok Terbatas</span></template><template x-if="p.badges.includes('new')"><span class="badge badge-new">Baru</span></template></div>
+          <div class="badges"><template x-if="TWR.soldOut(p)"><span class="badge badge-soldout">Stok Habis</span></template><template x-if="p.badges.includes('low-stock')"><span class="badge">Stok Terbatas</span></template><template x-if="p.badges.includes('new')"><span class="badge badge-new">Baru</span></template></div>
           <template x-for="(v, i) in views" :key="i"><img :src="v.src" :alt="v.alt" :class="[v.cls, view === i ? 'is-on' : '']" :style="`transform-origin:${ox}% ${oy}%`" :aria-hidden="view !== i" width="730" height="730"></template><span class="age21" aria-hidden="true" x-show="TWR.alcohol(p)">21+</span></div>
         <p class="zoom-hint"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-search"></use></svg><span class="lg:hidden">Ketuk gambar untuk memperbesar</span><span class="hidden lg:inline">Klik gambar untuk memperbesar</span></p>
         <div class="gallery-thumbs" role="group" aria-label="Pilih gambar"><template x-for="(v, i) in views" :key="i"><button type="button" :aria-label="v.label" :aria-pressed="view === i" @click="view = i; zoom = false"><img :src="v.src" alt="" width="72" height="72"></button></template></div>
@@ -52,7 +52,7 @@
         <p class="price mt-6"><template x-if="size.salePrice"><span class="flex items-center gap-3 mb-1"><s class="price-old" x-text="TWR.rp(size.price)"></s><span class="bg-save text-white text-sm font-bold px-2 rounded-sm uppercase" x-text="`Hemat ${TWR.percent(size)}%`"></span></span></template><span class="font-semibold text-[25px]" :class="size.salePrice && 'text-save'" x-text="TWR.rp(TWR.finalPrice(size))"></span></p>
         <div class="mt-5" x-show="sizes.length"><p class="field-label">Ukuran</p><div class="flex flex-wrap gap-2" role="group" aria-label="Pilih ukuran"><template x-for="s in sizes" :key="s.volume"><button type="button" class="chip num min-w-[84px]" :aria-pressed="vol === s.volume" @click="vol = s.volume" x-text="s.volume"></button></template></div></div>
         <div class="stepper mt-5"><button type="button" aria-label="Kurangi jumlah" :disabled="qty <= 1" @click="qty--"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-minus"></use></svg></button><output class="num" x-text="qty" aria-label="Jumlah"></output><button type="button" aria-label="Tambah jumlah" :disabled="qty >= 99" @click="qty++"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"></use></svg></button></div>
-        <div class="grid sm:grid-cols-2 gap-4 mt-5 max-w-[610px]"><button type="button" class="btn btn-primary" @click="$store.cart.add(p.id, qty, vol)">Tambah ke Keranjang</button><button type="button" class="btn btn-soft" @click="$store.cart.add(p.id, qty, vol, true); location.href = 'checkout.html'">Beli Sekarang</button></div>
+        <div class="grid sm:grid-cols-2 gap-4 mt-5 max-w-[610px]"><button type="button" class="btn btn-primary" :disabled="TWR.soldOut(p)" @click="$store.cart.add(p.id, qty, vol)" x-text="TWR.soldOut(p) ? 'Stok Habis' : 'Tambah ke Keranjang'">Tambah ke Keranjang</button><button type="button" class="btn btn-soft" :disabled="TWR.soldOut(p)" @click="$store.cart.add(p.id, qty, vol, true); location.href = 'checkout.html'">Beli Sekarang</button></div>
         <div class="flex flex-wrap gap-x-7 mt-3"><button type="button" class="inline-flex items-center gap-3 min-h-[44px] hover:text-brand" @click="share()"><span class="text-save"><svg class="icon" aria-hidden="true"><use href="#i-share"></use></svg></span>Bagikan</button>
           <button type="button" class="inline-flex items-center gap-3 min-h-[44px] hover:text-brand" :aria-pressed="$store.wish.has(p.id)" @click="$store.wish.toggle(p.id)"><span class="text-brand"><svg class="icon" :class="$store.wish.has(p.id) && '!fill-current'" aria-hidden="true"><use href="#i-heart"></use></svg></span><span x-text="$store.wish.has(p.id) ? 'Tersimpan' : 'Simpan'">Simpan</span></button>
           <a class="inline-flex items-center gap-3 min-h-[44px] hover:text-brand" :href="waHref" target="_blank" rel="noopener"><span class="text-save"><svg class="icon icon-wa" aria-hidden="true"><use href="#i-whatsapp"></use></svg></span>Pesan via WhatsApp</a></div>

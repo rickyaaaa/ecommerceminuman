@@ -286,6 +286,8 @@ html.age-ok .age-gate { display: none; }
 .badge { display: inline-block; padding: 2px 8px; border-radius: 5px; font-size: 14px; font-weight: 700; line-height: 1.35; background: var(--warn); color: #221400; }
 .badge-new { background: var(--brand); color: #fff; }
 .badge-best-seller { background: #222; color: #fff; }
+.badge-soldout { background: #5F5F5F; color: #fff; }
+.pcard-actions .icon-btn[disabled] { opacity: .35; cursor: not-allowed; }
 .save { position: absolute; left: -6px; bottom: 14px; z-index: 2; padding: 2px 10px; background: var(--save); color: #fff; font-size: 15px; font-weight: 700; line-height: 1.5; text-transform: uppercase; }
 .save::after { content: ''; position: absolute; left: 0; top: 100%; border-top: 6px solid #064F27; border-left: 6px solid transparent; }
 .age21 { position: absolute; right: 8px; bottom: 8px; z-index: 2; display: grid; place-items: center; width: 24px; height: 24px; background: #555; color: #fff; font-size: 9.5px; font-weight: 800; clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); pointer-events: none; }

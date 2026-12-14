@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#A00F12">
   <link rel="icon" href="assets/img/favicon.svg?v=2a372867" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/jost-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/theme.css?v=eecf236e">
+  <link rel="stylesheet" href="assets/css/theme.css?v=a05711c0">
   <link rel="stylesheet" href="assets/css/utilities.css?v=40cff6fa">
   <script>try { if (localStorage.getItem('twr_age_ok') === 'true') document.documentElement.classList.add('age-ok') } catch (e) {}</script>
   <script src="assets/data/config.js?v=36ee5356"></script>
@@ -17,7 +17,7 @@
   <script src="assets/data/products.js?v=5ea17688"></script>
   <script src="assets/data/guides.js?v=a56256ee"></script>
   <script src="assets/js/icons.js?v=7b3dee6d"></script>
-  <script src="assets/js/app.js?v=009d6709"></script>
+  <script src="assets/js/app.js?v=7876cc50"></script>
   <script src="assets/js/components.js?v=09946c0e"></script>
   <script defer blocking="render" src="assets/vendor/alpine-focus-3.14.9.min.js"></script>
   <script defer blocking="render" src="assets/vendor/alpine-3.14.9.min.js"></script>
@@ -123,12 +123,25 @@ document.addEventListener('alpine:init', () => Alpine.data('checkout', () => ({
     this.placing = true;
     const cart = Alpine.store('cart');
     const pay = TWR.C.payments.find((m) => m.id === this.f.pay);
-    TWR.store.set('order', {
+    const order = {
       no: 'TWR-' + new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(2, 10).replace(/-/g, '') + '-' + String(Math.floor(1000 + Math.random() * 9000)),
       items: cart.lines.map((l) => ({ id: l.id, name: l.product.name, image: l.product.image, volume: l.volume, qty: l.qty, total: l.total })),
       subtotal: cart.subtotal, discount: cart.discount, ship: { name: this.ship.name, courier: this.ship.courier, eta: this.ship.eta, price: this.ship.price }, pay: { id: pay.id, name: pay.name }, total: this.total,
       to: { name: this.f.name, address: `${this.f.address}, ${this.f.city} ${this.f.zip}` },
+    };
+    TWR.store.set('order', order);
+    // Dashboard admin (prototype): pesanan masuk ke daftar pesanan di browser ini
+    const now = new Date().toISOString();
+    const saved = TWR.store.get('orders', []);
+    const orders = Array.isArray(saved) ? saved : [];
+    orders.push({
+      no: order.no, tanggal: now, status: 'menunggu', riwayat: [{ status: 'menunggu', waktu: now }], resi: '', catatan: this.f.note || '',
+      pelanggan: { nama: this.f.name, hp: this.f.phone, email: this.f.email, alamat: this.f.address, kota: this.f.city, kodepos: this.f.zip },
+      items: order.items.map((i) => ({ id: i.id, name: i.name, image: /^data:/.test(i.image) ? '' : i.image, volume: i.volume, qty: i.qty, total: i.total })), // foto upload tidak disalin, supaya penyimpanan tidak cepat penuh
+      subtotal: order.subtotal, diskon: order.discount, ongkir: order.ship.price, total: order.total,
+      pembayaran: order.pay, pengiriman: { id: this.ship.id, ...order.ship },
     });
+    TWR.store.set('orders', orders);
     setTimeout(() => { cart.clear(); location.href = 'success.html'; }, 700);
   },
 })));
